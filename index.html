@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>365: Race Against the Seasons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'Inter',sans-serif;
+      background:#f0f2f5;
+      color:#1a1a2e;
+      transition:background .5s, color .5s;
+      min-height:100vh;
+    }
+    h1,h2,h3,h4 { font-family:'Fredoka',sans-serif; }
+
+    /* seasonal theme vars */
+    body.theme-winter { --season:#4a90d9; --season-light:#d6e8fa; --season-bg:linear-gradient(135deg,#1a2a3a,#2c4a6a); }
+    body.theme-spring { --season:#5cb85c; --season-light:#d4edda; --season-bg:linear-gradient(135deg,#1a3a1a,#2c6a2c); }
+    body.theme-summer { --season:#f0ad4e; --season-light:#fde8c8; --season-bg:linear-gradient(135deg,#3a2a1a,#6a4a2c); }
+    body.theme-autumn { --season:#d9534f; --season-light:#f8d7da; --season-bg:linear-gradient(135deg,#3a1a1a,#6a2c2c); }
+
+    /* NAV */
+    nav {
+      background:var(--season-bg);
+      padding:0 24px; height:64px;
+      display:flex; align-items:center; justify-content:space-between;
+      position:sticky; top:0; z-index:100;
+      box-shadow:0 2px 16px rgba(0,0,0,0.15);
+      transition:background .5s;
+    }
+    nav .logo { font-family:'Fredoka',sans-serif; font-weight:700; color:#fff; font-size:1.15rem; }
+    nav .logo span { color:var(--season); transition:color .5s; }
+    nav .nav-right { display:flex; align-items:center; gap:16px; }
+    .lang-btn {
+      background:rgba(255,255,255,0.15);
+      border:2px solid rgba(255,255,255,0.3);
+      color:#fff; padding:6px 16px; border-radius:20px;
+      cursor:pointer; font-weight:600; font-size:.85rem;
+      transition:all .2s; font-family:'Inter',sans-serif;
+    }
+    .lang-btn:hover { background:rgba(255,255,255,0.25); }
+    .lang-btn.active { background:#fff; color:var(--dark, #1a1a2e); border-color:#fff; }
+
+    /* HERO */
+    .hero {
+      background:var(--season-bg);
+      color:#fff; text-align:center; padding:48px 24px 40px;
+      transition:background .5s;
+      position:relative; overflow:hidden;
+    }
+    .hero::after {
+      content:''; position:absolute; bottom:0; left:0; right:0;
+      height:80px;
+      background:linear-gradient(to bottom right, transparent 49%, #f0f2f5 50%);
+    }
+    .hero h1 { font-size:2.6rem; margin-bottom:4px; }
+    .hero .sub { opacity:.85; font-size:1.1rem; margin-bottom:8px; }
+    .hero .date-display { font-size:1.3rem; font-weight:600; }
+
+    /* RACE PROGRESS */
+    .race-bar-wrap {
+      max-width:700px; margin:0 auto 20px;
+      background:rgba(255,255,255,0.12);
+      border-radius:40px; padding:4px;
+      position:relative;
+    }
+    .race-bar {
+      height:28px; border-radius:40px;
+      background:rgba(255,255,255,0.25);
+      position:relative; overflow:hidden;
+    }
+    .race-bar-fill {
+      height:100%; border-radius:40px;
+      background:linear-gradient(90deg, var(--season), #fff);
+      transition:width .8s ease;
+      position:relative;
+    }
+    .race-bar-fill::after {
+      content:'🏃'; position:absolute; right:-4px; top:50%;
+      transform:translateY(-50%);
+      font-size:1.4rem;
+      filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+    .race-stats {
+      display:flex; justify-content:space-between;
+      margin-top:8px; font-size:.85rem; opacity:.9;
+    }
+    .milestones {
+      display:flex; gap:8px; justify-content:center;
+      margin-top:16px; flex-wrap:wrap;
+    }
+    .milestone {
+      background:rgba(255,255,255,0.1);
+      padding:6px 14px; border-radius:20px;
+      font-size:.8rem; font-weight:500;
+      border:1px solid rgba(255,255,255,0.15);
+    }
+    .milestone.done { background:rgba(255,255,255,0.2); border-color:#fff; }
+
+    /* CONTROLS */
+    .controls {
+      display:flex; align-items:center; justify-content:space-between;
+      max-width:1000px; margin:0 auto; padding:24px 24px 0;
+      flex-wrap:wrap; gap:12px;
+    }
+    .controls h2 { font-size:1.6rem; }
+    .controls .month-nav {
+      display:flex; gap:8px; align-items:center;
+    }
+    .controls .month-nav button {
+      background:var(--season); color:#fff; border:none;
+      width:36px; height:36px; border-radius:50%;
+      cursor:pointer; font-size:1.2rem; font-weight:700;
+      transition:all .2s;
+    }
+    .controls .month-nav button:hover { transform:scale(1.1); opacity:.85; }
+    .controls .month-nav .month-label { font-weight:600; font-size:1.2rem; min-width:140px; text-align:center; font-family:'Fredoka',sans-serif; }
+
+    /* CALENDAR */
+    .cal-wrap {
+      max-width:1000px; margin:0 auto; padding:16px 24px 40px;
+    }
+    .cal-grid {
+      display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+    }
+    .cal-header {
+      text-align:center; font-weight:600; font-size:.8rem;
+      padding:8px 0; color:#666; text-transform:uppercase; letter-spacing:.05em;
+    }
+    .cal-day {
+      aspect-ratio:1; border-radius:10px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      font-size:.85rem; font-weight:500;
+      background:#fff; cursor:pointer;
+      transition:all .2s; position:relative;
+      box-shadow:0 1px 4px rgba(0,0,0,0.04);
+      min-height:50px;
+    }
+    .cal-day:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+    .cal-day.other { opacity:.25; }
+    .cal-day.today {
+      background:var(--season); color:#fff; font-weight:700;
+      box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--season);
+    }
+    .cal-day.holiday::after {
+      content:'★'; position:absolute; top:2px; right:5px;
+      font-size:.6rem; color:var(--gold, #f1c40f);
+    }
+    .cal-day .emoji { font-size:.8rem; }
+    .cal-day .day-num { font-size:.75rem; line-height:1; }
+    .cal-day.past { opacity:.6; }
+
+    /* HOLIDAY KEY */
+    .holiday-key {
+      display:flex; gap:20px; flex-wrap:wrap;
+      max-width:1000px; margin:0 auto; padding:0 24px 16px;
+      font-size:.8rem; color:#666;
+    }
+    .holiday-key span { display:flex; align-items:center; gap:4px; }
+
+    /* SEASON INFO */
+    .season-card {
+      max-width:1000px; margin:24px auto; padding:0 24px;
+    }
+    .season-card-inner {
+      background:#fff; border-radius:16px; padding:24px;
+      box-shadow:0 2px 16px rgba(0,0,0,0.06);
+      display:grid; grid-template-columns:1fr 1fr; gap:24px;
+    }
+    .season-card-inner .left h3 { font-size:1.4rem; margin-bottom:4px; }
+    .season-card-inner .left p { color:#666; font-size:.95rem; }
+    .season-card-inner .right {
+      display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+    }
+    .season-tag {
+      padding:8px 20px; border-radius:40px; font-weight:600; font-size:.85rem;
+      color:#fff; cursor:pointer; transition:all .2s; border:none;
+    }
+    .season-tag:hover { transform:scale(1.05); }
+    .season-tag.winter { background:#4a90d9; }
+    .season-tag.spring { background:#5cb85c; }
+    .season-tag.summer { background:#f0ad4e; }
+    .season-tag.autumn { background:#d9534f; }
+    .season-tag.active { box-shadow:0 0 0 3px #fff, 0 0 0 5px currentColor; }
+
+    /* DAY MODAL */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.5);
+      backdrop-filter:blur(4px); z-index:200;
+      display:none; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal {
+      background:#fff; border-radius:20px; padding:32px;
+      max-width:400px; width:100%; box-shadow:0 16px 48px rgba(0,0,0,0.2);
+      position:relative; animation:modalIn .3s ease;
+    }
+    @keyframes modalIn { from { transform:scale(.9); opacity:0; } to { transform:scale(1); opacity:1; } }
+    .modal .close {
+      position:absolute; top:12px; right:16px;
+      background:none; border:none; font-size:1.5rem;
+      cursor:pointer; color:#999; transition:color .2s;
+    }
+    .modal .close:hover { color:#333; }
+    .modal h3 { font-size:1.5rem; margin-bottom:4px; }
+    .modal .modal-date { color:#666; margin-bottom:12px; font-size:.9rem; }
+    .modal .modal-info { color:#444; line-height:1.6; }
+    .modal .modal-holiday {
+      display:inline-block; background:var(--season-light);
+      color:var(--season); padding:4px 12px; border-radius:12px;
+      font-weight:600; font-size:.85rem; margin-top:8px;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align:center; padding:32px 24px;
+      color:#999; font-size:.85rem;
+    }
+
+    /* DAY INFO PANEL (replaces modal on desktop) */
+    .day-info {
+      background:#fff; border-radius:16px; padding:20px;
+      min-height:100px;
+      box-shadow:0 2px 16px rgba(0,0,0,0.06);
+      max-width:1000px; margin:0 auto 24px; padding:24px;
+    }
+    .day-info h3 { margin-bottom:4px; font-size:1.2rem; }
+    .day-info p { color:#666; font-size:.95rem; }
+    .day-info .holiday-badge {
+      display:inline-block; background:var(--season-light);
+      color:var(--season); padding:4px 12px; border-radius:12px;
+      font-weight:600; font-size:.85rem; margin-top:8px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width:768px) {
+      .hero h1 { font-size:1.8rem; }
+      .hero .sub { font-size:.95rem; }
+      .cal-grid { gap:2px; }
+      .cal-day { font-size:.75rem; min-height:40px; }
+      .cal-day .emoji { font-size:.6rem; }
+      .season-card-inner { grid-template-columns:1fr; }
+      .controls { flex-direction:column; align-items:center; }
+      nav .logo { font-size:.95rem; }
+    }
+    @media (max-width:480px) {
+      .cal-day { font-size:.65rem; min-height:32px; border-radius:6px; }
+      .cal-header { font-size:.65rem; }
+      .modal { padding:20px; }
+    }
+
+    /* ===== AI ASSISTANT ===== */
+    .ai-toggle {
+      position:fixed; bottom:24px; right:24px;
+      width:60px; height:60px; border-radius:50%;
+      background:linear-gradient(135deg,var(--season),#fff);
+      color:#fff; border:none; font-size:1.6rem;
+      cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,0.2);
+      z-index:300; transition:all .3s;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .ai-toggle:hover { transform:scale(1.1); }
+    .ai-toggle.open { transform:rotate(45deg); background:#e74c3c; }
+
+    .ai-panel {
+      position:fixed; bottom:96px; right:24px;
+      width:360px; height:520px;
+      background:#fff; border-radius:20px;
+      box-shadow:0 8px 40px rgba(0,0,0,0.15);
+      z-index:299; display:none; flex-direction:column;
+      overflow:hidden; animation:slideUp .3s ease;
+    }
+    .ai-panel.open { display:flex; }
+    @keyframes slideUp { from { opacity:0; transform:translateY(20px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+    .ai-header {
+      background:var(--season-bg); color:#fff; padding:16px 20px;
+      display:flex; align-items:center; gap:10px;
+      transition:background .5s;
+    }
+    .ai-header .avatar {
+      width:36px; height:36px; border-radius:50%;
+      background:rgba(255,255,255,0.2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.2rem;
+    }
+    .ai-header h4 { font-size:1rem; }
+    .ai-header p { font-size:.75rem; opacity:.8; }
+
+    .ai-messages {
+      flex:1; overflow-y:auto; padding:16px;
+      display:flex; flex-direction:column; gap:10px;
+      background:#f8f9fa;
+    }
+    .ai-messages::-webkit-scrollbar { width:4px; }
+    .ai-messages::-webkit-scrollbar-thumb { background:#ddd; border-radius:4px; }
+
+    .msg {
+      max-width:85%; padding:10px 14px; border-radius:14px;
+      font-size:.88rem; line-height:1.5; animation:msgIn .3s ease;
+      word-wrap:break-word;
+    }
+    @keyframes msgIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .msg.bot {
+      background:#fff; align-self:flex-start;
+      border-bottom-left-radius:4px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+    }
+    .msg.user {
+      background:var(--season); color:#fff; align-self:flex-end;
+      border-bottom-right-radius:4px;
+    }
+
+    .ai-input-row {
+      display:flex; gap:8px; padding:12px 16px;
+      border-top:1px solid #eee; background:#fff;
+    }
+    .ai-input-row input {
+      flex:1; border:2px solid #eee; border-radius:24px;
+      padding:10px 16px; font-size:.9rem; font-family:'Inter',sans-serif;
+      outline:none; transition:border-color .2s;
+    }
+    .ai-input-row input:focus { border-color:var(--season); }
+    .ai-input-row .btn-wrap {
+      display:flex; gap:4px;
+    }
+    .ai-input-row button {
+      width:42px; height:42px; border-radius:50%;
+      background:var(--season); color:#fff; border:none;
+      font-size:1.1rem; cursor:pointer; transition:all .2s;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .ai-input-row button:hover { transform:scale(1.05); opacity:.9; }
+    .ai-input-row button:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+    .ai-input-row .mic-btn { background:#6c5ce7; font-size:1rem; }
+    .ai-input-row .mic-btn.listening { background:#e74c3c; animation:pulse 1s infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(231,76,60,0.4)} 50%{box-shadow:0 0 0 12px rgba(231,76,60,0)} 100%{box-shadow:0 0 0 0 rgba(231,76,60,0)} }
+
+    .typing-indicator {
+      display:none; align-items:center; gap:4px;
+      padding:10px 14px; background:#fff; border-radius:14px;
+      align-self:flex-start; border-bottom-left-radius:4px;
+      box-shadow:0 1px 4px rgba(0,0,0,0.06);
+      max-width:85%;
+    }
+    .typing-indicator.show { display:flex; }
+    .typing-indicator .dot {
+      width:8px; height:8px; border-radius:50%;
+      background:#ccc; animation:bounce 1.4s infinite ease-in-out both;
+    }
+    .typing-indicator .dot:nth-child(1) { animation-delay:-0.32s; }
+    .typing-indicator .dot:nth-child(2) { animation-delay:-0.16s; }
+    .typing-indicator .dot:nth-child(3) { animation-delay:0s; }
+    @keyframes bounce { 0%,80%,100%{transform:scale(.6)} 40%{transform:scale(1)} }
+
+    .msg .inline-mic {
+      display:inline-block; font-size:.75rem; color:#6c5ce7; margin-top:6px;
+    }
+    .msg .quick-btns {
+      display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;
+    }
+    .msg .quick-btns button {
+      background:var(--season-light); color:var(--season);
+      border:none; padding:5px 12px; border-radius:12px;
+      font-size:.8rem; font-weight:500; cursor:pointer;
+      transition:all .15s; font-family:'Inter',sans-serif;
+    }
+    .msg .quick-btns button:hover { background:var(--season); color:#fff; }
+
+    @media (max-width:480px) {
+      .ai-panel { width:calc(100% - 32px); right:16px; bottom:90px; height:60vh; }
+      .ai-toggle { width:52px; height:52px; font-size:1.3rem; bottom:16px; right:16px; }
+    }
+
+    /* ===== HOLIDAY EXPLORER ===== */
+    .holiday-explorer {
+      max-width:1000px; margin:0 auto; padding:0 24px 24px;
+    }
+    .explorer-toggle {
+      width:100%; padding:14px 20px; border-radius:12px;
+      background:#fff; border:2px dashed #ddd;
+      cursor:pointer; font-size:1rem; font-weight:600;
+      display:flex; align-items:center; justify-content:space-between;
+      transition:all .2s; font-family:'Inter',sans-serif;
+      color:var(--dark);
+    }
+    .explorer-toggle:hover { border-color:var(--season); background:var(--season-light); }
+    .explorer-toggle .arrow { transition:transform .3s; font-size:1.2rem; }
+    .explorer-toggle.open .arrow { transform:rotate(180deg); }
+
+    .explorer-panel {
+      display:none; margin-top:12px;
+      background:#fff; border-radius:16px; padding:24px;
+      box-shadow:0 2px 16px rgba(0,0,0,0.06);
+    }
+    .explorer-panel.open { display:block; }
+
+    .explorer-search-row {
+      display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;
+    }
+    .explorer-search-row input {
+      flex:1; min-width:180px; padding:10px 16px; border-radius:24px;
+      border:2px solid #eee; font-size:.9rem; outline:none;
+      font-family:'Inter',sans-serif; transition:border-color .2s;
+    }
+    .explorer-search-row input:focus { border-color:var(--season); }
+    .explorer-search-row .exp-count {
+      font-size:.85rem; color:var(--gray); display:flex; align-items:center;
+      white-space:nowrap;
+    }
+
+    .explorer-filters {
+      display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;
+    }
+    .explorer-filters button {
+      padding:6px 16px; border-radius:20px; border:2px solid #ddd;
+      background:#fff; cursor:pointer; font-weight:600; font-size:.82rem;
+      transition:all .15s; font-family:'Inter',sans-serif;
+    }
+    .explorer-filters button:hover { border-color:var(--season); }
+    .explorer-filters button.active { background:var(--season); color:#fff; border-color:var(--season); }
+    .explorer-filters button.filter-winter.active { background:#4a90d9; border-color:#4a90d9; }
+    .explorer-filters button.filter-spring.active { background:#5cb85c; border-color:#5cb85c; }
+    .explorer-filters button.filter-summer.active { background:#f0ad4e; border-color:#f0ad4e; color:#fff; }
+    .explorer-filters button.filter-autumn.active { background:#d9534f; border-color:#d9534f; }
+
+    .explorer-grid {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px;
+    }
+    .exp-card {
+      background:var(--light); border-radius:12px; padding:16px;
+      border-left:4px solid #ddd; cursor:pointer;
+      transition:all .2s; position:relative;
+    }
+    .exp-card:hover { transform:translateY(-3px); box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+    .exp-card .exp-emoji { font-size:1.5rem; margin-bottom:4px; }
+    .exp-card .exp-name { font-weight:700; font-size:.95rem; margin-bottom:2px; }
+    .exp-card .exp-date { font-size:.8rem; color:var(--gray); margin-bottom:6px; }
+    .exp-card .exp-desc { font-size:.82rem; color:#555; line-height:1.4; }
+    .exp-card .exp-countdown {
+      font-size:.75rem; font-weight:600; margin-top:6px;
+      padding:2px 8px; border-radius:8px; display:inline-block;
+    }
+    .exp-card .exp-countdown.upcoming { background:#e8f5e9; color:#2e7d32; }
+    .exp-card .exp-countdown.past { background:#fce4ec; color:#c62828; }
+    .exp-card .exp-countdown.today-badge { background:#fff8e1; color:#f57f17; }
+
+    .exp-card.season-0 { border-left-color:#4a90d9; }
+    .exp-card.season-1 { border-left-color:#5cb85c; }
+    .exp-card.season-2 { border-left-color:#f0ad4e; }
+    .exp-card.season-3 { border-left-color:#d9534f; }
+
+    .exp-no-results {
+      text-align:center; padding:32px 16px; color:var(--gray); font-size:.95rem;
+    }
+
+    @media (max-width:600px) {
+      .explorer-grid { grid-template-columns:1fr; }
+      .explorer-search-row { flex-direction:column; }
+    }
+
+    /* ===== BOARD GAME VIEW ===== */
+    .game-view { display:none; }
+    .game-view.active { display:block; }
+    .cal-view.hidden { display:none; }
+
+    .game-board-wrap {
+      max-width:1100px; margin:0 auto; padding:16px 24px 32px;
+    }
+
+    /* Top bar: players, dice, turn info */
+    .game-top {
+      display:flex; gap:16px; align-items:stretch; margin-bottom:16px;
+      flex-wrap:wrap;
+    }
+    .game-players {
+      flex:2; min-width:200px;
+      background:#fff; border-radius:16px; padding:16px;
+      box-shadow:0 2px 12px rgba(0,0,0,0.06);
+      display:flex; flex-wrap:wrap; gap:10px;
+    }
+    .game-player {
+      flex:1; min-width:120px; padding:10px 12px; border-radius:12px;
+      border:2px solid #eee; transition:all .2s;
+    }
+    .game-player.active-turn { border-color:var(--season); box-shadow:0 0 0 3px var(--season-light); }
+    .game-player .gp-name { font-weight:700; font-size:.9rem; }
+    .game-player .gp-stats { display:flex; gap:8px; margin-top:4px; font-size:.8rem; color:var(--gray); }
+    .game-player .gp-stats span { display:flex; align-items:center; gap:3px; }
+    .game-player .gp-token {
+      display:inline-block; width:18px; height:18px; border-radius:50%;
+      margin-right:6px; vertical-align:middle;
+    }
+    .game-player.winner { border-color:var(--gold); background:#fff8e1; }
+
+    .game-dice-area {
+      flex:1; min-width:140px;
+      background:#fff; border-radius:16px; padding:16px;
+      box-shadow:0 2px 12px rgba(0,0,0,0.06);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+    }
+    .game-dice-area .dice {
+      width:56px; height:56px; border-radius:12px;
+      background:var(--dark); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.8rem; font-weight:700; margin-bottom:6px;
+      transition:transform .15s;
+    }
+    .game-dice-area .dice.rolling { animation:diceRoll .4s ease; }
+    @keyframes diceRoll {
+      0%{transform:rotate(0deg) scale(1)}
+      25%{transform:rotate(90deg) scale(1.2)}
+      50%{transform:rotate(180deg) scale(1)}
+      75%{transform:rotate(270deg) scale(1.2)}
+      100%{transform:rotate(360deg) scale(1)}
+    }
+    .game-dice-area .dice-label { font-size:.8rem; color:var(--gray); text-align:center; }
+    .game-dice-area .roll-btn {
+      margin-top:8px; padding:8px 24px; border-radius:20px;
+      background:var(--season); color:#fff; border:none;
+      font-weight:700; font-size:.9rem; cursor:pointer; font-family:'Inter',sans-serif;
+      transition:all .15s;
+    }
+    .game-dice-area .roll-btn:hover { transform:scale(1.05); opacity:.9; }
+    .game-dice-area .roll-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+    /* The board path */
+    .game-path {
+      background:#fff; border-radius:16px; padding:24px;
+      box-shadow:0 2px 12px rgba(0,0,0,0.06);
+      overflow-x:auto; margin-bottom:16px;
+    }
+    .game-path-inner {
+      display:flex; flex-direction:column; gap:4px;
+      min-width:600px;
+    }
+    .game-month-row {
+      display:flex; align-items:center; gap:4px;
+      padding:4px 0;
+    }
+    .game-month-label {
+      font-weight:700; font-size:.75rem; min-width:52px;
+      text-align:right; padding-right:8px;
+      color:var(--gray);
+    }
+    .game-month-label.s0 { color:#4a90d9; } .game-month-label.s1 { color:#5cb85c; }
+    .game-month-label.s2 { color:#f0ad4e; } .game-month-label.s3 { color:#d9534f; }
+
+    .game-space {
+      width:24px; height:24px; border-radius:6px;
+      background:#f0f2f5; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.55rem; position:relative;
+      cursor:pointer; transition:all .15s;
+      border:1px solid transparent;
+    }
+    .game-space:hover { border-color:#ccc; }
+    .game-space.holiday { background:#fff8e1; border-color:#f1c40f; }
+    .game-space.holiday::after {
+      content:'★'; position:absolute; top:-4px; right:-2px;
+      font-size:.5rem; color:#f1c40f;
+    }
+    .game-space.finish { background:var(--gold); color:#fff; font-weight:700; font-size:.7rem; }
+    .game-space.s0-bg { background:#e3edf7; }
+    .game-space.s1-bg { background:#e6f4e6; }
+    .game-space.s2-bg { background:#fef3e0; }
+    .game-space.s3-bg { background:#fbeaeb; }
+
+    .game-token-on-space {
+      position:absolute; width:12px; height:12px; border-radius:50%;
+      border:1.5px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.2);
+      bottom:-3px;
+    }
+
+    /* Event log */
+    .game-log {
+      background:#fff; border-radius:16px; padding:16px;
+      box-shadow:0 2px 12px rgba(0,0,0,0.06);
+      max-height:160px; overflow-y:auto; font-size:.82rem;
+    }
+    .game-log::-webkit-scrollbar { width:4px; }
+    .game-log::-webkit-scrollbar-thumb { background:#ddd; border-radius:4px; }
+    .game-log .log-entry { padding:3px 0; border-bottom:1px solid #f5f5f5; color:#555; }
+    .game-log .log-entry:last-child { border:none; }
+    .game-log .log-entry .log-turn { font-weight:600; color:var(--dark); }
+    .game-log .log-entry.log-special { background:#f0f8ff; margin:2px -8px; padding:3px 8px; border-radius:6px; }
+
+    /* Card modal in-game */
+    .game-card-modal {
+      position:fixed; inset:0; background:rgba(0,0,0,0.5);
+      backdrop-filter:blur(4px); z-index:400;
+      display:none; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .game-card-modal.open { display:flex; }
+    .game-card-modal .gcm-inner {
+      background:#fff; border-radius:20px; padding:32px; max-width:380px; width:100%;
+      text-align:center; box-shadow:0 16px 48px rgba(0,0,0,0.2);
+      animation:modalIn .3s ease;
+    }
+    .game-card-modal .gcm-inner .gcm-emoji { font-size:2.5rem; margin-bottom:8px; }
+    .game-card-modal .gcm-inner h3 { font-size:1.3rem; margin-bottom:4px; }
+    .game-card-modal .gcm-inner p { color:#666; margin-bottom:16px; }
+    .game-card-modal .gcm-inner button {
+      padding:10px 28px; border-radius:20px;
+      background:var(--season); color:#fff; border:none;
+      font-weight:600; cursor:pointer; font-family:'Inter',sans-serif;
+      font-size:.95rem;
+    }
+
+    /* Setup overlay */
+    .game-setup-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.6);
+      backdrop-filter:blur(6px); z-index:500;
+      display:none; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .game-setup-overlay.open { display:flex; }
+    .game-setup-overlay .gso-inner {
+      background:#fff; border-radius:20px; padding:32px; max-width:420px; width:100%;
+      box-shadow:0 16px 48px rgba(0,0,0,0.2); text-align:center;
+    }
+    .game-setup-overlay .gso-inner h2 { margin-bottom:16px; }
+    .game-setup-overlay .gso-inner .player-setup {
+      display:flex; flex-direction:column; gap:10px; margin-bottom:20px;
+    }
+    .game-setup-overlay .gso-inner .player-setup-row {
+      display:flex; align-items:center; gap:8px; justify-content:center;
+    }
+    .game-setup-overlay .gso-inner .player-setup-row .ps-color {
+      width:24px; height:24px; border-radius:50%;
+      flex-shrink:0;
+    }
+    .game-setup-overlay .gso-inner .player-setup-row input {
+      border:2px solid #ddd; border-radius:10px; padding:6px 12px;
+      font-size:.9rem; width:140px; font-family:'Inter',sans-serif;
+    }
+    .game-setup-overlay .gso-inner .player-setup-row input:focus { border-color:var(--season); outline:none; }
+    .game-setup-overlay .gso-inner button {
+      padding:12px 32px; border-radius:24px;
+      background:var(--season); color:#fff; border:none;
+      font-weight:700; font-size:1rem; cursor:pointer; font-family:'Inter',sans-serif;
+      transition:all .15s;
+    }
+    .game-setup-overlay .gso-inner button:hover { transform:scale(1.05); opacity:.9; }
+
+    .game-setup-overlay .gso-inner .setup-extra {
+      margin-top:12px; display:flex; gap:16px; justify-content:center; font-size:.85rem;
+    }
+    .game-setup-overlay .gso-inner .setup-extra label { display:flex; align-items:center; gap:4px; cursor:pointer; }
+
+    .game-win-message {
+      position:fixed; inset:0; background:rgba(0,0,0,0.6);
+      backdrop-filter:blur(6px); z-index:450;
+      display:none; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .game-win-message.open { display:flex; }
+    .game-win-message .gwm-inner {
+      background:#fff; border-radius:20px; padding:40px; max-width:400px; width:100%;
+      text-align:center; box-shadow:0 16px 48px rgba(0,0,0,0.2);
+      animation:modalIn .3s ease;
+    }
+    .game-win-message .gwm-inner .trophy { font-size:4rem; margin-bottom:8px; }
+    .game-win-message .gwm-inner h2 { font-size:1.8rem; margin-bottom:4px; }
+    .game-win-message .gwm-inner p { color:#666; margin-bottom:16px; }
+    .game-win-message .gwm-inner button {
+      padding:10px 28px; border-radius:20px;
+      background:var(--season); color:#fff; border:none;
+      font-weight:700; cursor:pointer; font-family:'Inter',sans-serif;
+      font-size:.95rem;
+    }
+    .game-win-message .confetti-canvas {
+      position:fixed; inset:0; width:100%; height:100%;
+      pointer-events:none; z-index:1;
+    }
+    .game-win-message .gwm-inner { position:relative; z-index:2; }
+
+    .game-new-btn {
+      padding:6px 14px; border-radius:16px;
+      background:var(--season); color:#fff; border:none;
+      font-weight:600; font-size:.8rem; cursor:pointer;
+      font-family:'Inter',sans-serif; transition:all .15s;
+    }
+    .game-new-btn:hover { opacity:.85; }
+    .game-guide-btn {
+      padding:6px 14px; border-radius:16px;
+      background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.3);
+      font-weight:600; font-size:.75rem; cursor:pointer;
+      font-family:'Inter',sans-serif; transition:all .15s;
+      margin-top:2px;
+    }
+    .game-guide-btn:hover { background:rgba(255,255,255,0.3); }
+
+    /* Guide modal */
+    .game-guide-modal {
+      position:fixed; inset:0; background:rgba(0,0,0,0.55);
+      backdrop-filter:blur(6px); z-index:500;
+      display:none; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .game-guide-modal.open { display:flex; }
+    .game-guide-modal .ggm-inner {
+      background:#fff; border-radius:20px; max-width:560px; width:100%;
+      max-height:80vh; overflow-y:auto;
+      box-shadow:0 16px 48px rgba(0,0,0,0.2); animation:modalIn .3s ease;
+    }
+    .game-guide-modal .ggm-inner::-webkit-scrollbar { width:4px; }
+    .game-guide-modal .ggm-inner::-webkit-scrollbar-thumb { background:#ddd; border-radius:4px; }
+    .game-guide-modal .ggm-head {
+      position:sticky; top:0; background:#fff;
+      padding:24px 28px 12px; border-bottom:1px solid #f0f0f0;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .game-guide-modal .ggm-head h2 { font-size:1.4rem; }
+    .game-guide-modal .ggm-head button {
+      background:none; border:none; font-size:1.5rem; cursor:pointer; color:#999;
+      width:36px; height:36px; border-radius:50%; transition:all .15s;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .game-guide-modal .ggm-head button:hover { background:#f5f5f5; color:#333; }
+    .game-guide-modal .ggm-body { padding:16px 28px 28px; }
+    .game-guide-modal .guide-section {
+      margin-bottom:20px; padding-bottom:16px;
+      border-bottom:1px solid #f5f5f5;
+    }
+    .game-guide-modal .guide-section:last-child { border:none; margin-bottom:0; padding-bottom:0; }
+    .game-guide-modal .guide-section h3 {
+      font-size:1.05rem; margin-bottom:6px; display:flex; align-items:center; gap:6px;
+    }
+    .game-guide-modal .guide-section p, .game-guide-modal .guide-section li {
+      font-size:.88rem; color:#555; line-height:1.6;
+    }
+    .game-guide-modal .guide-section ul { padding-left:20px; margin:4px 0; }
+    .game-guide-modal .guide-section ul li { margin-bottom:2px; }
+    .game-guide-modal .guide-section .rule-table {
+      width:100%; border-collapse:collapse; margin:6px 0; font-size:.85rem;
+    }
+    .game-guide-modal .guide-section .rule-table td {
+      padding:6px 10px; border:1px solid #eee;
+    }
+    .game-guide-modal .guide-section .rule-table td:first-child { font-weight:600; width:40%; background:#fafafa; }
+    .game-guide-modal .guide-section .rule-table tr.season-w td { border-left:3px solid #4a90d9; }
+    .game-guide-modal .guide-section .rule-table tr.season-sp td { border-left:3px solid #5cb85c; }
+    .game-guide-modal .guide-section .rule-table tr.season-su td { border-left:3px solid #f0ad4e; }
+    .game-guide-modal .guide-section .rule-table tr.season-a td { border-left:3px solid #d9534f; }
+
+    @media (max-width:768px) {
+      .game-top { flex-direction:column; }
+      .game-space { width:20px; height:20px; font-size:.5rem; }
+      .game-month-label { min-width:40px; font-size:.65rem; }
+      .game-player { min-width:100px; }
+    }
+  </style>
+</head>
+<body class="theme-winter">
+
+<nav>
+  <div class="logo">365: <span>Race</span> Against the Seasons</div>
+  <div class="nav-right">
+    <button class="lang-btn" id="viewToggle" onclick="toggleView()" title="Switch to Board Game">🎲</button>
+    <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" data-lang="fr" onclick="setLang('fr')">FR</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="date-display" id="currentDateDisplay"></div>
+  <h1 id="heroTitle">365: Race Against the Seasons</h1>
+  <p class="sub" id="heroSub">Race through every day of the year!</p>
+
+  <div class="race-bar-wrap">
+    <div class="race-bar">
+      <div class="race-bar-fill" id="raceFill" style="width:0%"></div>
+    </div>
+    <div class="race-stats">
+      <span id="daysElapsed">Day 0</span>
+      <span id="daysRemaining">365 remaining</span>
+    </div>
+    <div class="milestones" id="milestones"></div>
+  </div>
+</section>
+
+<div class="cal-view" id="calView">
+<!-- CONTROLS -->
+<div class="controls">
+  <h2 id="calTitle">Calendar</h2>
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)">&larr;</button>
+    <span class="month-label" id="monthLabel">January 2026</span>
+    <button onclick="changeMonth(1)">&rarr;</button>
+  </div>
+</div>
+
+<!-- HOLIDAY KEY -->
+<div class="holiday-key" id="holidayKey">
+  <span>★ <span id="hkHoliday">Holiday / Event</span></span>
+  <span>🏃 <span id="hkToday">Today</span></span>
+</div>
+
+<!-- CALENDAR -->
+<div class="cal-wrap">
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<!-- DAY INFO -->
+<div class="day-info" id="dayInfo">
+  <h3 id="diTitle">Click a day to see details</h3>
+  <p id="diText">Tap any date on the calendar to learn about that day, its season, and any holidays.</p>
+</div>
+
+<!-- SEASON CARD -->
+<div class="season-card">
+  <div class="season-card-inner">
+    <div class="left">
+      <h3 id="seasonTitle">Winter</h3>
+      <p id="seasonDesc">December &middot; January &middot; February &mdash; the coldest months of the year. Short days, long nights, and winter holidays.</p>
+    </div>
+    <div class="right">
+      <button class="season-tag winter active" onclick="jumpSeason(0)">❄ Winter</button>
+      <button class="season-tag spring" onclick="jumpSeason(1)">🌸 Spring</button>
+      <button class="season-tag summer" onclick="jumpSeason(2)">☀ Summer</button>
+      <button class="season-tag autumn" onclick="jumpSeason(3)">🍂 Autumn</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOLIDAY EXPLORER -->
+<div class="holiday-explorer">
+  <button class="explorer-toggle" id="explorerToggle" onclick="toggleExplorer()">
+    <span>🎯 <span id="expToggleLabel">Holiday &amp; Event Explorer</span></span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="explorer-panel" id="explorerPanel">
+    <div class="explorer-search-row">
+      <input type="text" id="expSearch" placeholder="🔍 Search holidays..." oninput="renderExplorer()" autocomplete="off">
+      <span class="exp-count" id="expCount">13 holidays</span>
+    </div>
+    <div class="explorer-filters" id="expFilters">
+      <button class="active" data-filter="all" onclick="setExpFilter('all',this)">All</button>
+      <button class="filter-winter" data-filter="0" onclick="setExpFilter('0',this)">❄ Winter</button>
+      <button class="filter-spring" data-filter="1" onclick="setExpFilter('1',this)">🌸 Spring</button>
+      <button class="filter-summer" data-filter="2" onclick="setExpFilter('2',this)">☀ Summer</button>
+      <button class="filter-autumn" data-filter="3" onclick="setExpFilter('3',this)">🍂 Autumn</button>
+    </div>
+    <div class="explorer-grid" id="expGrid"></div>
+  </div>
+</div>
+
+</div><!-- /calView -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">&times;</button>
+    <h3 id="modalTitle">January 1</h3>
+    <div class="modal-date" id="modalDate">New Year's Day</div>
+    <div class="modal-info" id="modalInfo">The first day of the year. A time for new beginnings and resolutions.</div>
+    <div class="modal-holiday" id="modalHoliday" style="display:none;">★ Holiday</div>
+  </div>
+</div>
+
+<!-- ===== BOARD GAME VIEW ===== -->
+<div class="game-view" id="gameView">
+  <div class="game-board-wrap">
+    <!-- Top -->
+    <div class="game-top">
+      <div class="game-players" id="gamePlayers"></div>
+      <div class="game-dice-area">
+        <div class="dice" id="gameDice">⚀</div>
+        <div class="dice-label" id="gameDiceLabel">Roll to start!</div>
+        <button class="roll-btn" id="gameRollBtn" onclick="gameRoll()">🎲 Roll</button>
+        <div style="display:flex;gap:6px;margin-top:4px;">
+          <button class="game-new-btn" id="gameNewBtn" onclick="gameNewGame()">🔄 New Game</button>
+          <button class="game-guide-btn" onclick="gameOpenGuide()">📖 Guide</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Board path -->
+    <div class="game-path">
+      <div class="game-path-inner" id="gamePath"></div>
+    </div>
+
+    <!-- Log -->
+    <div class="game-log" id="gameLog">
+      <div class="log-entry">🎲 Press "Roll" to begin your race through the year!</div>
+    </div>
+  </div>
+</div>
+
+<!-- Game card modal -->
+<div class="game-card-modal" id="gameCardModal">
+  <div class="gcm-inner">
+    <div class="gcm-emoji" id="gcmEmoji">🃏</div>
+    <h3 id="gcmTitle">Card Title</h3>
+    <p id="gcmText">Card description here.</p>
+    <button onclick="gameDismissCard()">OK</button>
+  </div>
+</div>
+
+<!-- Win message -->
+<div class="game-win-message" id="gameWinMsg">
+  <canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+  <div class="gwm-inner">
+    <div class="trophy">🏆</div>
+    <h2 id="gwmTitle">You Win!</h2>
+    <p id="gwmText">You completed the race through the year!</p>
+    <button onclick="gameDismissWin()">🎉 Awesome!</button>
+  </div>
+</div>
+
+<!-- Guide modal -->
+<div class="game-guide-modal" id="gameGuideModal">
+  <div class="ggm-inner">
+    <div class="ggm-head">
+      <h2>📖 How to Play</h2>
+      <button onclick="gameCloseGuide()">&times;</button>
+    </div>
+    <div class="ggm-body">
+      <div class="guide-section">
+        <h3>🎯 Objective</h3>
+        <p>Race through all <strong>365 days</strong> of the year — across 12 months and 4 seasons — and be the first to land on <strong>December 31</strong> with at least <strong>1 Season Pass</strong> remaining.</p>
+      </div>
+
+      <div class="guide-section">
+        <h3>🎲 Turn Structure</h3>
+        <ol style="padding-left:20px;margin:4px 0;">
+          <li><strong>Roll</strong> the die (1–6).</li>
+          <li><strong>Move</strong> your token forward that many days along the path.</li>
+          <li><strong>Resolve</strong> the space you land on (holiday, season transition, or normal day).</li>
+        </ol>
+        <p style="margin-top:4px;">If your roll overshoots Dec 31, you <strong>bounce back</strong> the remaining steps.</p>
+      </div>
+
+      <div class="guide-section">
+        <h3>🌍 Season Transitions</h3>
+        <table class="rule-table">
+          <tr class="season-w"><td>❄ Entering Winter</td><td>Draw a <strong>Winter Card</strong> (hazards, cold, delays)</td></tr>
+          <tr class="season-sp"><td>🌸 Entering Spring</td><td><strong>Bonus:</strong> +2 Time Points</td></tr>
+          <tr class="season-su"><td>☀ Entering Summer</td><td>Draw a <strong>Summer Card</strong> (vacations, bonuses)</td></tr>
+          <tr class="season-a"><td>🍂 Entering Autumn</td><td><strong>Penalty:</strong> −1 Time Point</td></tr>
+        </table>
+      </div>
+
+      <div class="guide-section">
+        <h3>⏱ Resources</h3>
+        <ul>
+          <li><strong>Time Points</strong> (⏱) — earn them by rolling well and landing on bonuses. Spend <strong>5 TP</strong> to craft a <strong>Season Pass</strong>.</li>
+          <li><strong>Season Passes</strong> (🎫) — needed to win! Also spend them to reroll dice or skip penalties.</li>
+          <li>If your Time Points reach <strong>0</strong>, you must <strong>skip</strong> your next turn.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>★ Holiday Spaces</h3>
+        <p>Landing on a ★ holiday space draws a <strong>Holiday Card</strong> — special events that can give you Time Points, Season Passes, or affect other players.</p>
+      </div>
+
+      <div class="guide-section">
+        <h3>🏆 Winning</h3>
+        <p>Land <strong>exactly</strong> on the <strong>December 31 (🏁)</strong> space with <strong>at least 1 Season Pass</strong>. If you don't have a Season Pass, you'll bounce back and keep trying!</p>
+      </div>
+
+      <div class="guide-section">
+        <h3>💡 Tips</h3>
+        <ul>
+          <li>Rolling a <strong>6</strong> gives you a +1 Time Point bonus!</li>
+          <li>Save your Season Passes for the final stretch — you need one to win.</li>
+          <li>Spring transitions are free TP — make the most of them.</li>
+          <li>Autumn penalties cost 1 TP, so plan ahead.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Setup overlay -->
+<div class="game-setup-overlay" id="gameSetup">
+  <div class="gso-inner">
+    <h2>🎲 Game Setup</h2>
+    <p style="color:#666;margin-bottom:16px;">Choose your players and start the race!</p>
+    <div class="player-setup" id="playerSetup">
+      <div class="player-setup-row">
+        <span class="ps-color" style="background:#e74c3c"></span>
+        <input type="text" id="pname0" value="Player 1" maxlength="12">
+      </div>
+      <div class="player-setup-row">
+        <span class="ps-color" style="background:#3498db"></span>
+        <input type="text" id="pname1" value="Player 2" maxlength="12">
+      </div>
+      <div class="player-setup-row">
+        <span class="ps-color" style="background:#2ecc71"></span>
+        <input type="text" id="pname2" value="Player 3" maxlength="12">
+      </div>
+      <div class="player-setup-row">
+        <span class="ps-color" style="background:#f39c12"></span>
+        <input type="text" id="pname3" value="Player 4" maxlength="12">
+      </div>
+    </div>
+    <div class="setup-extra">
+      <label><input type="checkbox" id="gameAutoMode" checked> Auto card resolve</label>
+    </div>
+    <button onclick="gameStart()" style="margin-top:12px;">🏁 Start Race!</button>
+    <button id="continueBtn" onclick="gameContinue()" style="margin-top:8px;display:none;background:#f1c40f;color:#333;">▶ Continue Saved Game</button>
+  </div>
+</div>
+
+<button class="ai-toggle" id="aiToggle" onclick="toggleAI()">💬</button>
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-header">
+    <div class="avatar">🤖</div>
+    <div>
+      <h4 id="aiName">Season Guide</h4>
+      <p id="aiStatus">Ask me anything about the calendar!</p>
+    </div>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="msg bot" id="aiWelcome">
+      👋 Hi! I'm your Season Guide. Ask me about any date, holiday, season, or game rule!
+    </div>
+    <div class="typing-indicator" id="typingIndicator">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+  </div>
+  <div class="ai-input-row">
+    <input type="text" id="aiInput" placeholder="Ask something..." onkeydown="if(event.key==='Enter')sendAI()" autocomplete="off">
+    <div class="btn-wrap">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice input">🎤</button>
+      <button onclick="sendAI()" id="aiSendBtn">➤</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>365: Race Against the Seasons &mdash; Interactive Calendar</p>
+</footer>
+
+<script>
+// ============================================================
+// AI ASSISTANT — Full Agent with Memory, Mic, & Voice
+// ============================================================
+const AI_KNOWLEDGE = {
+  en: {
+    holidays: {
+      "1-1":"New Year's Day (Jan 1) — a fresh start! People make resolutions and celebrate with fireworks.",
+      "14-2":"Valentine's Day (Feb 14) — a day for love and friendship. People exchange cards and chocolates.",
+      "20-3":"Spring Equinox (Mar 20) — day and night are equal. It marks the astronomical beginning of spring.",
+      "1-4":"April Fools' Day (Apr 1) — a day of pranks and jokes! Watch your back.",
+      "30-5":"Memorial Day (May 30) — honoring those who died in military service.",
+      "21-6":"Summer Solstice (Jun 21) — the longest day of the year! Maximum daylight hours.",
+      "4-7":"Independence Day (Jul 4) — celebrates freedom with fireworks, parades, and barbecues.",
+      "15-8":"Peak Heatwave (Aug 15) — typically the hottest day of the year. Stay hydrated!",
+      "22-9":"Autumn Equinox (Sep 22) — day and night equal again. The start of fall.",
+      "31-10":"Halloween (Oct 31) — trick or treat! Costumes, candy, and spooky fun.",
+      "22-11":"Thanksgiving (Nov 22) — a day to give thanks, feast with family, and reflect.",
+      "21-12":"Winter Solstice (Dec 21) — the longest night of the year. The return of longer days begins.",
+      "31-12":"New Year's Eve (Dec 31) — the final day! Celebrate the end of one year and the start of another."
+    },
+    seasonInfo: {
+      0:"Winter (Dec, Jan, Feb) — the coldest season. Days are short, nights are long. Features winter holidays and snow activities.",
+      1:"Spring (Mar, Apr, May) — the season of renewal. Flowers bloom, temperatures rise, and days get longer.",
+      2:"Summer (Jun, Jul, Aug) — the warmest season. Long sunny days, vacations, swimming, and outdoor fun.",
+      3:"Autumn (Sep, Oct, Nov) — the harvest season. Leaves change color, temperatures cool, and nature prepares for winter."
+    },
+    seasonTips: {
+      0:"🧣 Bundle up! Winter tip: Build a snowman, drink hot cocoa, or try ice skating.",
+      1:"🌱 Spring tip: Plant some seeds, go for a nature walk, or open the windows for fresh air!",
+      2:"☀ Summer tip: Stay hydrated, wear sunscreen, and enjoy outdoor activities like swimming or hiking.",
+      3:"🍂 Autumn tip: Go apple picking, jump in a leaf pile, or enjoy a cozy sweater day!"
+    },
+    seasonEmoji: {0:"❄",1:"🌸",2:"☀",3:"🍂"},
+    monthDays: [31,28,31,30,31,30,31,31,30,31,30,31],
+    dayNames: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    greetings: ["hi","hello","hey","yo","sup","greetings","good morning","good afternoon","good evening","howdy","what's up","wassup"],
+    about: "I'm your Season Guide AI! I can answer questions about any date, holiday, season, or the game rules. Try asking me things like 'What happens on July 4?' or 'Tell me about spring!' — I also support voice input 🎤 and can tell you day-of-week, days between dates, countdowns, and more!",
+    aboutShort: "I'm the Season Guide! I know all about the 365 days of the year, holidays, seasons, and how to play the game.",
+    fallbacks: [
+      "I'm not sure I understand. Try asking about a specific date, holiday, season, or game rule!",
+      "Hmm, I don't have info on that yet. I can help with dates, holidays, seasons, and game rules!",
+      "Good question! I specialize in calendar facts, seasons, holidays, and game rules. Could you rephrase that?"
+    ],
+    calendars: [
+      "The calendar has 12 months and 365 days (366 in a leap year). The months are: January (31), February (28/29), March (31), April (30), May (31), June (30), July (31), August (31), September (30), October (31), November (30), December (31).",
+      "A year has 365 days, divided into 12 months and 4 seasons. Every 4 years, we add a leap day (Feb 29) to keep the calendar synchronized with the Earth's orbit around the sun."
+    ],
+    rules: [
+      "The goal of 365: Race Against the Seasons is to reach December 31 with at least 1 Season Pass. Players roll a die, move through the months, and draw cards based on the season they enter.",
+      "Each turn: Roll the die, move forward that many days, then resolve the space you land on. Holiday spaces give you special bonuses, and entering a new season triggers a card draw!",
+      "Winter cards bring challenges like blizzards and icy roads. Summer cards bring bonuses like beach vacations and ice cream breaks. Holiday cards are special events that can change the game!",
+      "You manage Time Points and Season Passes. Use 5 Time Points to craft a Season Pass. Spend Season Passes to reroll dice, skip penalties, or move extra spaces."
+    ],
+    holidayNames: {
+      "1-1":"New Year's Day","14-2":"Valentine's Day","20-3":"Spring Equinox","1-4":"April Fools' Day",
+      "30-5":"Memorial Day","21-6":"Summer Solstice","4-7":"Independence Day","15-8":"Peak Heatwave",
+      "22-9":"Autumn Equinox","31-10":"Halloween","22-11":"Thanksgiving","21-12":"Winter Solstice","31-12":"New Year's Eve"
+    }
+  },
+  fr: {
+    holidays: {
+      "1-1":"Nouvel An (1 Jan) — un nouveau départ ! On prend de bonnes résolutions et on fête avec des feux d'artifice.",
+      "14-2":"Saint-Valentin (14 Fév) — la fête de l'amour. On échange des cartes et des chocolats.",
+      "20-3":"Équinoxe de Printemps (20 Mar) — le jour et la nuit sont égaux. C'est le début astronomique du printemps.",
+      "1-4":"Poisson d'Avril (1 Avr) — un jour de farces et de blagues ! Attention.",
+      "30-5":"Memorial Day (30 Mai) — honore ceux qui sont morts au service militaire.",
+      "21-6":"Solstice d'Été (21 Juin) — le jour le plus long de l'année !",
+      "4-7":"Fête Nationale (4 Juil) — célèbre la liberté avec des feux d'artifice et des défilés.",
+      "15-8":"Canicule (15 Août) — généralement le jour le plus chaud de l'année. Restez hydraté !",
+      "22-9":"Équinoxe d'Automne (22 Sep) — le jour et la nuit sont de nouveau égaux.",
+      "31-10":"Halloween (31 Oct) — des bonbons ou un sort ! Déguisements et frissons.",
+      "22-11":"Thanksgiving (22 Nov) — un jour pour rendre grâce et festoyer en famille.",
+      "21-12":"Solstice d'Hiver (21 Déc) — la nuit la plus longue de l'année.",
+      "31-12":"Réveillon du Nouvel An (31 Déc) — le dernier jour ! Célébrez la fin de l'année."
+    },
+    seasonInfo: {
+      0:"Hiver (Déc, Jan, Fév) — la saison la plus froide. Jours courts, nuits longues. Fêtes d'hiver et activités de neige.",
+      1:"Printemps (Mar, Avr, Mai) — la saison du renouveau. Les fleurs éclosent, les températures montent.",
+      2:"Été (Juin, Juil, Août) — la saison la plus chaude. Longues journées ensoleillées, vacances et plaisirs en plein air.",
+      3:"Automne (Sep, Oct, Nov) — la saison des récoltes. Les feuilles changent de couleur, les températures se rafraîchissent."
+    },
+    seasonTips: {
+      0:"🧣 Conseil d'hiver : construisez un bonhomme de neige, buvez un chocolat chaud ou patinez !",
+      1:"🌱 Conseil de printemps : plantez des graines, promenez-vous dans la nature ou ouvrez les fenêtres !",
+      2:"☀ Conseil d'été : hydratez-vous, mettez de la crème solaire et profitez des activités en plein air.",
+      3:"🍂 Conseil d'automne : allez cueillir des pommes, sautez dans un tas de feuilles ou blottissez-vous !"
+    },
+    seasonEmoji: {0:"❄",1:"🌸",2:"☀",3:"🍂"},
+    monthDays: [31,28,31,30,31,30,31,31,30,31,30,31],
+    dayNames: ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],
+    greetings: ["salut","bonjour","coucou","hey","bonsoir","bonsoir","salu"],
+    about: "Je suis votre Guide Saisonnier ! Je peux répondre à vos questions sur les dates, les fêtes, les saisons et les règles du jeu. Je supporte aussi la voix 🎤 ! Essayez de demander 'Que se passe-t-il le 14 juillet ?'",
+    aboutShort: "Je suis le Guide Saisonnier ! Je connais tous les 365 jours de l'année, les fêtes, les saisons et les règles du jeu.",
+    fallbacks: [
+      "Je ne suis pas sûr de comprendre. Essayez de poser une question sur une date, une fête, une saison ou une règle du jeu !",
+      "Je n'ai pas encore d'information là-dessus. Je peux vous aider avec les dates, les fêtes, les saisons et les règles !",
+      "Bonne question ! Je connais surtout le calendrier, les saisons, les fêtes et les règles. Pouvez-vous reformuler ?"
+    ],
+    calendars: [
+      "Le calendrier a 12 mois et 365 jours (366 pour une année bissextile). Les mois sont : Janvier (31), Février (28/29), Mars (31), Avril (30), Mai (31), Juin (30), Juillet (31), Août (31), Septembre (30), Octobre (31), Novembre (30), Décembre (31).",
+      "Une année a 365 jours, divisés en 12 mois et 4 saisons. Tous les 4 ans, on ajoute un jour bissextile (29 Fév) pour synchroniser le calendrier."
+    ],
+    rules: [
+      "Le but de 365 : Course Contre les Saisons est d'atteindre le 31 décembre avec au moins 1 Pass Saison. Les joueurs lancent un dé et traversent les mois.",
+      "Chaque tour : lancez le dé, avancez du nombre de cases, puis résolvez la case sur laquelle vous tombez. Les cases de fête donnent des bonus !",
+      "Les cartes Hiver apportent des défis comme des blizzards. Les cartes Été apportent des bonus comme des vacances à la plage. Les cartes Fête sont des événements spéciaux !",
+      "Vous gérez des Points Temps et des Pass Saison. Utilisez 5 Points Temps pour créer un Pass Saison. Utilisez les Pass pour relancer le dé ou sauter des pénalités."
+    ],
+    holidayNames: {
+      "1-1":"Nouvel An","14-2":"Saint-Valentin","20-3":"Équinoxe de Printemps","1-4":"Poisson d'Avril",
+      "30-5":"Memorial Day","21-6":"Solstice d'Été","4-7":"Fête Nationale","15-8":"Canicule",
+      "22-9":"Équinoxe d'Automne","31-10":"Halloween","22-11":"Thanksgiving","21-12":"Solstice d'Hiver","31-12":"Réveillon"
+    }
+  }
+};
+
+// === Conversation memory (last 6 exchanges) ===
+let convoMemory = [];
+
+function memorize(userMsg, botReply) {
+  convoMemory.push({ user: userMsg.toLowerCase().trim(), bot: botReply });
+  if (convoMemory.length > 6) convoMemory.shift();
+}
+
+function getLastBotMsg() {
+  return convoMemory.length ? convoMemory[convoMemory.length-1].bot : '';
+}
+
+// === Typing indicator ===
+function showTyping(show) {
+  document.getElementById('typingIndicator').classList.toggle('show', show);
+}
+
+// === Toggle panel ===
+function toggleAI() {
+  const panel = document.getElementById('aiPanel');
+  const btn = document.getElementById('aiToggle');
+  const open = panel.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  if (open) document.getElementById('aiInput').focus();
+  else document.getElementById('aiInput').blur();
+}
+
+// === Messages ===
+function addMessage(text, type) {
+  const msgs = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.innerHTML = text;
+  msgs.insertBefore(div, document.getElementById('typingIndicator'));
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addQuickButtons(btns) {
+  const msgs = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.innerHTML = '<div class="quick-btns">' + btns.map(b =>
+    `<button onclick="quickAsk('${b.msg.replace(/'/g,"\\'")}')">${b.label}</button>`
+  ).join('') + '</div>';
+  msgs.insertBefore(div, document.getElementById('typingIndicator'));
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function quickAsk(msg) {
+  document.getElementById('aiInput').value = msg;
+  sendAI();
+}
+
+// === Send ===
+function sendAI() {
+  const input = document.getElementById('aiInput');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  document.getElementById('aiSendBtn').disabled = true;
+  document.getElementById('micBtn').disabled = true;
+
+  addMessage(escapeHtml(q), 'user');
+  showTyping(true);
+
+  setTimeout(() => {
+    const answer = getAIAnswer(q);
+    showTyping(false);
+    addMessage(answer, 'bot');
+    memorize(q, answer);
+    speakText(answer);
+    document.getElementById('aiSendBtn').disabled = false;
+    document.getElementById('micBtn').disabled = false;
+    document.getElementById('aiInput').focus();
+  }, 300 + Math.random()*500);
+}
+
+function escapeHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+
+// === SPEECH RECOGNITION (Mic) ===
+let recognition = null;
+let isListening = false;
+
+function toggleMic() {
+  const btn = document.getElementById('micBtn');
+  if (isListening) { stopMic(); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    addMessage('⚠️ ' + (currentLang==='en' ? 'Voice input is not supported in this browser. Try Chrome or Edge!' : 'La saisie vocale n\'est pas supportée. Essayez Chrome ou Edge !'), 'bot');
+    return;
+  }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = currentLang === 'fr' ? 'fr-FR' : 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  btn.classList.add('listening');
+  btn.textContent = '⏺';
+  isListening = true;
+
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    btn.classList.remove('listening');
+    btn.textContent = '🎤';
+    isListening = false;
+    document.getElementById('aiInput').value = transcript;
+    sendAI();
+  };
+  recognition.onerror = (e) => {
+    btn.classList.remove('listening');
+    btn.textContent = '🎤';
+    isListening = false;
+    if (e.error !== 'no-speech' && e.error !== 'aborted') {
+      addMessage('⚠️ ' + (currentLang==='en' ? 'Mic error: ' + e.error : 'Erreur micro : ' + e.error), 'bot');
+    }
+  };
+  recognition.onend = () => {
+    btn.classList.remove('listening');
+    btn.textContent = '🎤';
+    isListening = false;
+  };
+  recognition.start();
+}
+
+function stopMic() {
+  if (recognition) { try { recognition.stop(); } catch(e) {} }
+  document.getElementById('micBtn').classList.remove('listening');
+  document.getElementById('micBtn').textContent = '🎤';
+  isListening = false;
+}
+
+// === VOICE SYNTHESIS (Speak responses) ===
+let speakEnabled = false;
+function speakText(text) {
+  if (!speakEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/<[^>]*>/g,'').replace(/[🎯📅❄🌸☀🍂🧣🌱★⭐⚠️🤖💬🎉🎤🎧🔊🔇🗑🔄✅]/g,'').trim();
+  if (!clean) return;
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = currentLang === 'fr' ? 'fr-FR' : 'en-US';
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+}
+
+// === MAIN AI ENGINE ===
+function getAIAnswer(input) {
+  const L = AI_KNOWLEDGE[currentLang] || AI_KNOWLEDGE.en;
+  const mon = LANG[currentLang].months || LANG.en.months;
+  const se = LANG[currentLang].seasons || LANG.en.seasons;
+  const s = input.toLowerCase().trim();
+  const today = new Date();
+
+  // ===== 1. GREETING =====
+  if (L.greetings.some(g => s === g || s.startsWith(g) || s.includes(' ' + g))) {
+    // Check context: if user just asked about something, greet back + reference it
+    const last = getLastBotMsg();
+    if (last && last.length > 10 && !last.includes('ℹ️')) {
+      return (currentLang==='en' ? "Hey again! 👋 What else would you like to know?" : "Rebonjour ! 👋 Que voulez-vous savoir d'autre ?");
+    }
+    const hour = today.getHours();
+    let timeGreet = '';
+    if (currentLang === 'en') {
+      if (hour < 12) timeGreet = 'Good morning! ';
+      else if (hour < 18) timeGreet = 'Good afternoon! ';
+      else timeGreet = 'Good evening! ';
+    } else {
+      if (hour < 12) timeGreet = 'Bonjour ! ';
+      else if (hour < 18) timeGreet = 'Bon après-midi ! ';
+      else timeGreet = 'Bonsoir ! ';
+    }
+    return timeGreet + L.aboutShort + ' 🎤 Try the mic button to speak!';
+  }
+
+  // ===== 2. THANK YOU =====
+  if (s.includes('thank') || s.includes('merci') || s.includes('thanks') || s.includes('thankyou')) {
+    return currentLang === 'en'
+      ? "You're welcome! 🎉 Happy to help. Ask me anything else!"
+      : "De rien ! 🎉 Heureux d'aider. Posez-moi d'autres questions !";
+  }
+
+  // ===== 3. HOW ARE YOU / FEELINGS =====
+  if (s.includes('how are you') || s.includes('comment va') || s.includes('ça va') || s.includes('how do you feel') || s.includes('how\'s it going')) {
+    const seasonIdx = SEASON_MONTHS[today.getMonth()];
+    const emoji = L.seasonEmoji[seasonIdx];
+    return currentLang === 'en'
+      ? `I'm doing great! ${emoji} It's ${se[seasonIdx]} right now, and I'm loving it. Thanks for asking! How can I help you?`
+      : `Je vais très bien ! ${emoji} Nous sommes en ${se[seasonIdx]} en ce moment, et j'adore ça. Merci de demander ! Comment puis-je vous aider ?`;
+  }
+
+  // ===== 4. HELP / CAPABILITIES =====
+  if (s.includes('help') || s.includes('aide') || s.match(/^(what|que)\s+(can|peux)/) || s.includes('what do you do') || s.includes('que fais') || s.includes('capabilities') || s.includes('fonction') || s.includes('command')) {
+    return L.about;
+  }
+
+  // ===== 5. TODAY / NOW / CURRENT =====
+  if ((s.includes('today') || s.includes('aujourd\'hui') || s.includes('now') || s.includes('maintenant') || (s.includes('what') && s.includes('day')) || (s.includes('quel') && s.includes('jour'))) && !s.includes('week')) {
+    return getDateInfo(today, L, mon, se);
+  }
+
+  // ===== 6. DAY OF WEEK =====
+  if (s.includes('day of week') || s.includes('jour de la semaine') || s.includes('what day is') || s.includes('quel jour')) {
+    const d = parseDateFromQuery(s, L);
+    if (d) {
+      const dayName = L.dayNames[d.getDay()];
+      return currentLang === 'en'
+        ? `📅 ${mon[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} falls on a <strong>${dayName}</strong>.`
+        : `📅 ${mon[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} tombe un <strong>${dayName}</strong>.`;
+    }
+    // Fallback: just tell today
+    const todayName = L.dayNames[today.getDay()];
+    return currentLang === 'en'
+      ? `Today is <strong>${todayName}</strong>, ${mon[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}.`
+      : `Aujourd'hui c'est <strong>${todayName}</strong>, ${mon[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}.`;
+  }
+
+  // ===== 7. LEAP YEAR =====
+  if (s.includes('leap') || s.includes('bissextile')) {
+    const y = parseYear(s) || today.getFullYear();
+    const leap = isLeap(y);
+    return currentLang === 'en'
+      ? `${y} is ${leap ? '' : 'not '}a leap year. ${leap ? 'It has 366 days with Feb 29!' : 'It has 365 days. February has 28 days.'}`
+      : `${y} ${leap ? 'est' : 'n\'est pas'} une année bissextile. ${leap ? 'Elle a 366 jours avec un 29 Fév !' : 'Elle a 365 jours. Février a 28 jours.'}`;
+  }
+
+  // ===== 8. DAYS UNTIL / COUNTDOWN =====
+  const untilMatch = s.match(/(days|days?|jours?|combien)\s*(until|before|until|avant|remaining|restant|left|countdown|compte\s*à\s*rebours)/i);
+  const countdownMatch = s.match(/(until|before|avant|countdown|compte\s*.*rebour)\s+(\w+)\s+(\d+)/i);
+  if (untilMatch || countdownMatch || s.includes('how many days') || s.includes('combien de jours') || s.includes('countdown')) {
+    // Try to find a target date
+    const target = parseDateFromQuery(s, L);
+    if (target) {
+      const diff = Math.ceil((target - today) / 86400000);
+      if (diff < 0) {
+        return currentLang === 'en'
+          ? `That date was ${Math.abs(diff)} day${Math.abs(diff)!==1?'s':''} ago. ⏪`
+          : `Cette date était il y a ${Math.abs(diff)} jour${Math.abs(diff)!==1?'s':''}. ⏪`;
+      } else if (diff === 0) {
+        return currentLang === 'en' ? "That's today! 🎉" : "C'est aujourd'hui ! 🎉";
+      }
+      return currentLang === 'en'
+        ? `⏳ <strong>${diff}</strong> day${diff!==1?'s':''} until ${mon[target.getMonth()]} ${target.getDate()}, ${target.getFullYear()}.`
+        : `⏳ <strong>${diff}</strong> jour${diff!==1?'s':''} avant le ${mon[target.getMonth()]} ${target.getDate()}, ${target.getFullYear()}.`;
+    }
+    // Check for holiday name
+    for (const hk in L.holidayNames) {
+      const hName = L.holidayNames[hk].toLowerCase();
+      if (s.includes(hName) || hName.includes(s.replace(/[^a-zéèêëàâùûüôöîïç]/g,''))) {
+        const [day, month] = hk.split('-').map(Number);
+        let targetYear = today.getFullYear();
+        let targetDate = new Date(targetYear, month-1, day);
+        if (targetDate < today) targetDate = new Date(targetYear+1, month-1, day);
+        const diff = Math.ceil((targetDate - today) / 86400000);
+        return currentLang === 'en'
+          ? `⏳ <strong>${diff}</strong> day${diff!==1?'s':''} until ${L.holidayNames[hk]}!`
+          : `⏳ <strong>${diff}</strong> jour${diff!==1?'s':''} avant ${L.holidayNames[hk]} !`;
+      }
+    }
+  }
+
+  // ===== 9. DAYS BETWEEN DATES =====
+  if ((s.includes('between') || s.includes('entre') || (s.includes('from') && s.includes('to')) || (s.includes('de') && s.includes('à'))) && s.match(/\d+/g)) {
+    const nums = s.match(/\d+/g).map(Number);
+    if (nums.length >= 4) {
+      const d1 = new Date(nums[2], nums[1]-1, nums[0]);
+      const d2 = new Date(nums[5]||nums[2], (nums[4]||nums[1])-1, nums[3]||nums[2]);
+      if (!isNaN(d1) && !isNaN(d2)) {
+        const diff = Math.abs(Math.ceil((d2 - d1) / 86400000));
+        return currentLang === 'en'
+          ? `📏 There are <strong>${diff}</strong> day${diff!==1?'s':''} between these dates.`
+          : `📏 Il y a <strong>${diff}</strong> jour${diff!==1?'s':''} entre ces dates.`;
+      }
+    }
+  }
+
+  // ===== 10. CALENDAR GENERAL =====
+  if ((s.includes('calendar') || s.includes('calendrier') || s.includes('year') || s.includes('année') || s.includes('months') || s.includes('mois')) && !s.match(/\d+/)) {
+    // Check if seasonal info is also requested
+    if (s.includes('season') || s.includes('saison') || s.includes('structure')) {
+      return L.calendars[0] + ' ' + (currentLang==='en' ? 'The year is divided into 4 seasons: Spring (Mar-May), Summer (Jun-Aug), Autumn (Sep-Nov), and Winter (Dec-Feb).' : "L'année est divisée en 4 saisons : Printemps (Mar-Mai), Été (Juin-Août), Automne (Sep-Nov), et Hiver (Déc-Fév).");
+    }
+    return L.calendars[Math.floor(Math.random() * L.calendars.length)];
+  }
+
+  // ===== 11. RULES =====
+  if (s.includes('rule') || s.includes('règle') || s.includes('règles') || s.includes('how to play') || s.includes('comment jouer') || s.includes('objective') || s.includes('objectif') || s.includes('win') || s.includes('gagner') || s.includes('gameplay') || s.includes('turn') || s.includes('tour')) {
+    return L.rules[Math.floor(Math.random() * L.rules.length)];
+  }
+
+  // ===== 12. SEASON PASS / TIME POINTS =====
+  if (s.includes('season pass') || s.includes('passe saison') || s.includes('time point') || s.includes('point temps') || s.includes('points temps')) {
+    return L.rules[3];
+  }
+
+  // ===== 13. ABOUT THE GAME =====
+  if (s.includes('what is 365') || s.includes('c\'est quoi 365') || s.includes('about the game') || s.includes('à propos') || s.includes('présente') || s.includes('describe') || s.includes('tell me about the game')) {
+    return currentLang === 'en'
+      ? "🎲 <strong>365: Race Against the Seasons</strong> is an educational calendar board game! Players race through all 12 months, survive seasonal challenges, collect Time Points and Season Passes, and try to reach December 31 first. It teaches calendar literacy, seasonal patterns, and strategic thinking."
+      : "🎲 <strong>365 : Course Contre les Saisons</strong> est un jeu de plateau éducatif ! Les joueurs traversent les 12 mois, survivent aux défis saisonniers, collectent des Points Temps et des Pass Saison, et tentent d'atteindre le 31 décembre en premier.";
+  }
+
+  // ===== 14. SEASON QUERY =====
+  const seasonKw = currentLang === 'en'
+    ? { winter:['winter','hiver'], spring:['spring','printemps'], summer:['summer','été','ete'], autumn:['autumn','automne','fall'] }
+    : { winter:['hiver','winter'], spring:['printemps','spring'], summer:['été','ete','summer'], autumn:['automne','autumn','fall'] };
+  for (let i = 0; i < 4; i++) {
+    const keys = Object.values(seasonKw)[i];
+    if (keys.some(k => s.includes(k))) {
+      // Check if asking for tip vs info
+      if (s.includes('tip') || s.includes('conseil') || s.includes('idea') || s.includes('idée') || s.includes('activity') || s.includes('activité') || s.includes('doing') || s.includes('faire')) {
+        return L.seasonTips[i];
+      }
+      return L.seasonInfo[i] + '<br><br>' + L.seasonTips[i];
+    }
+  }
+
+  // ===== 15. HOLIDAY / DATE WITH MONTH NAME =====
+  for (let m = 0; m < 12; m++) {
+    const mName = mon[m].toLowerCase().replace(/é/g,'e').replace(/ê/g,'e').replace(/è/g,'e').replace(/û/g,'u').replace(/ô/g,'o');
+    const mNames = [mName, mName.replace(/e$/,''), (m+1)+''];
+    if (mNames.some(n => s.includes(n))) {
+      const nums = s.match(/\d+/g);
+      if (nums) {
+        const day = parseInt(nums[0]);
+        if (day >= 1 && day <= 31) {
+          return getDateInfo(new Date(viewYear, m, day), L, mon, se);
+        }
+      }
+    }
+  }
+
+  // ===== 16. HOLIDAY NAME MATCH =====
+  for (const hk in L.holidayNames) {
+    const hName = L.holidayNames[hk].toLowerCase();
+    const raw = s.replace(/[^a-zéèêëàâùûüôöîïç ]/g,'');
+    if (hName.length > 3 && (raw.includes(hName) || hName.includes(raw.trim()))) {
+      return '🎯 ' + L.holidays[hk];
+    }
+  }
+  // Cross-lang holiday match (e.g. ask "New Year" in FR mode)
+  const otherLang = currentLang === 'en' ? AI_KNOWLEDGE.fr : AI_KNOWLEDGE.en;
+  for (const hk in otherLang.holidayNames) {
+    const hName = otherLang.holidayNames[hk].toLowerCase();
+    const raw = s.replace(/[^a-zéèêëàâùûüôöîïç ]/g,'');
+    if (hName.length > 3 && (raw.includes(hName) || hName.includes(raw.trim()))) {
+      return '🎯 ' + L.holidays[hk];
+    }
+  }
+
+  // ===== 17. MM/DD or DD/MM SLASH PATTERN =====
+  const slashMatch = s.match(/(\d+)\s*\/\s*(\d+)/);
+  if (slashMatch) {
+    const a = parseInt(slashMatch[1]), b = parseInt(slashMatch[2]);
+    let day, month;
+    if (a <= 12 && b <= 31) { day = b; month = a - 1; }
+    else if (a <= 31 && b <= 12) { day = a; month = b - 1; }
+    else { day = a; month = b - 1; }
+    if (day >= 1 && day <= 31 && month >= 0 && month < 12) {
+      return getDateInfo(new Date(today.getFullYear(), month, day), L, mon, se);
+    }
+  }
+
+  // ===== 18. SEASONAL TIP (just tip/activity) =====
+  if (s.includes('tip') || s.includes('conseil') || s.includes('activity') || s.includes('activité') || s.includes('what to do') || s.includes('que faire')) {
+    const si = SEASON_MONTHS[today.getMonth()];
+    return L.seasonTips[si];
+  }
+
+  // ===== 19. CLEAR / RESET =====
+  if (s.includes('clear') || s.includes('reset') || s.includes('efface') || s.includes('recommence') || s.includes('new conversation') || s.includes('nouvelle conversation')) {
+    convoMemory = [];
+    return currentLang === 'en' ? "🔄 Memory cleared! Starting fresh. Ask me anything!" : "🔄 Mémoire effacée ! On recommence. Posez-moi une question !";
+  }
+
+  // ===== 20. TIME =====
+  if ((s.includes('time') || s.includes('heure') || s.includes('what time') || s.includes('quelle heure')) && !s.includes('point')) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString(currentLang==='fr'?'fr-FR':'en-US', {hour:'2-digit',minute:'2-digit'});
+    return currentLang === 'en'
+      ? `🕐 The current time is <strong>${timeStr}</strong>.`
+      : `🕐 Il est actuellement <strong>${timeStr}</strong>.`;
+  }
+
+  // ===== 21. WEATHER (seasonal) =====
+  if (s.includes('weather') || s.includes('météo') || s.includes('température') || s.includes('temperature') || s.includes('cold') || s.includes('hot') || s.includes('chaud') || s.includes('froid')) {
+    const si = SEASON_MONTHS[today.getMonth()];
+    const temps = ['cold and snowy', 'mild and pleasant', 'hot and sunny', 'cool and crisp'];
+    const tempsFr = ['froid et neigeux', 'doux et agréable', 'chaud et ensoleillé', 'frais et vif'];
+    return currentLang === 'en'
+      ? `🌡 It's <strong>${se[si]}</strong> right now, so expect <strong>${temps[si]}</strong> weather. ${L.seasonTips[si]}`
+      : `🌡 Nous sommes en <strong>${se[si]}</strong>, attendez-vous à un temps <strong>${tempsFr[si]}</strong>. ${L.seasonTips[si]}`;
+  }
+
+  // ===== FALLBACK =====
+  setTimeout(() => {
+    const suggestions = currentLang === 'en'
+      ? [{label:'❄ Winter', msg:'Tell me about winter'},{label:'🎯 July 4', msg:'What happens on July 4?'},{label:'📖 Rules', msg:'How do I play?'},{label:'📅 Today', msg:'What day is it?'},{label:'🎤 Try mic', msg:'Try the microphone'}]
+      : [{label:'❄ Hiver', msg:'Parle-moi de l\'hiver'},{label:'🎯 14 Juillet', msg:'Que se passe-t-il le 14 juillet ?'},{label:'📖 Règles', msg:'Comment jouer ?'},{label:'📅 Aujourd\'hui', msg:'Quel jour sommes-nous ?'},{label:'🎤 Micro', msg:'Essaie le micro'}];
+    if (document.getElementById('aiPanel').classList.contains('open')) {
+      addQuickButtons(suggestions);
+    }
+  }, 100);
+
+  return L.fallbacks[Math.floor(Math.random() * L.fallbacks.length)];
+}
+
+// === Date info generator ===
+function getDateInfo(d, L, mon, se) {
+  const day = d.getDate(), month = d.getMonth(), year = d.getFullYear();
+  const hk = day + '-' + (month+1);
+  const dayName = L.dayNames[d.getDay()];
+  const seasonIdx = SEASON_MONTHS[month];
+  const totalDaysBefore = L.monthDays.slice(0,month).reduce((a,b)=>a+b, 0);
+  // Leap year adjustment for Feb 29+
+  const doy = totalDaysBefore + day;
+  const total = isLeap(year) ? 366 : 365;
+  const pct = ((doy / total) * 100).toFixed(1);
+  const rem = total - doy;
+  const emoji = L.seasonEmoji[seasonIdx];
+
+  let main = currentLang === 'en'
+    ? `<strong>${mon[month]} ${day}, ${year}</strong> — ${dayName} — Day ${doy} of ${total} (${pct}%)<br>${emoji} Season: ${se[seasonIdx]} | ${rem} day${rem!==1?'s':''} remaining`
+    : `<strong>${mon[month]} ${day}, ${year}</strong> — ${dayName} — Jour ${doy} sur ${total} (${pct}%)<br>${emoji} Saison : ${se[seasonIdx]} | ${rem} jour${rem!==1?'s':''} restants`;
+
+  if (L.holidays[hk]) {
+    main += '<br><br>🎯 <strong>' + L.holidayNames[hk] + '</strong><br>' + L.holidays[hk];
+  }
+
+  // Compare to today
+  const today = new Date();
+  if (d.toDateString() === today.toDateString()) {
+    main = '📌 <strong>' + (currentLang==='en' ? 'TODAY!' : 'AUJOURD\'HUI !') + '</strong><br>' + main;
+  }
+
+  return main;
+}
+
+// === Parse a date from natural language ===
+function parseDateFromQuery(s, L) {
+  const today = new Date();
+  // "Month Day" pattern
+  for (let m = 0; m < 12; m++) {
+    const mName = LANG[currentLang].months[m].toLowerCase().replace(/é/g,'e').replace(/ê/g,'e').replace(/è/g,'e').replace(/û/g,'u').replace(/ô/g,'o');
+    const mNames = [mName, mName.replace(/e$/,'')];
+    if (mNames.some(n => s.includes(n))) {
+      const nums = s.match(/\d+/g);
+      if (nums) {
+        const day = parseInt(nums[0]);
+        if (day >= 1 && day <= 31) return new Date(today.getFullYear(), m, day);
+      }
+    }
+  }
+  // Slash pattern
+  const slash = s.match(/(\d+)\s*\/\s*(\d+)\s*\/?\s*(\d*)/);
+  if (slash) {
+    let a = parseInt(slash[1]), b = parseInt(slash[2]), c = parseInt(slash[3]) || today.getFullYear();
+    if (a <= 12 && b <= 31) return new Date(c, a-1, b);
+    if (a <= 31 && b <= 12) return new Date(c, b-1, a);
+    return new Date(c, a-1, b);
+  }
+  // "X days from now"
+  if (s.includes('days from now') || s.includes('jours à partir de maintenant')) {
+    const n = parseInt(s.match(/\d+/));
+    if (n) {
+      const d = new Date(today);
+      d.setDate(d.getDate() + n);
+      return d;
+    }
+  }
+  return null;
+}
+
+function parseYear(s) {
+  const m = s.match(/\b(20\d{2})\b/);
+  return m ? parseInt(m[1]) : null;
+}
+
+// === Speak toggle (accessible from dev console or future UI) ===
+function toggleSpeak() {
+  speakEnabled = !speakEnabled;
+  return speakEnabled;
+}
+
+// ============================================================
+// DATA
+// ============================================================
+const LANG = {
+  en: {
+    heroTitle:"365: Race Against the Seasons",
+    heroSub:"Race through every day of the year!",
+    calTitle:"Calendar",
+    day:"Day", remaining:"remaining", today:"Today",
+    hkHoliday:"Holiday / Event", hkToday:"Today",
+    clickHint:"Click a day to see details",
+    clickHintSub:"Tap any date on the calendar to learn about that day, its season, and any holidays.",
+    seasons:["Winter","Spring","Summer","Autumn"],
+    seasonDesc:[
+      "December &middot; January &middot; February &mdash; the coldest months of the year. Short days, long nights, and winter holidays.",
+      "March &middot; April &middot; May &mdash; the season of renewal. Flowers bloom, temperatures rise, and days grow longer.",
+      "June &middot; July &middot; August &mdash; the warmest months. Long sunny days, vacations, and outdoor adventures.",
+      "September &middot; October &middot; November &mdash; the harvest season. Leaves change color, temperatures cool, and the year winds down."
+    ],
+    months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+    holidays:{
+      "1-1":"New Year's Day &#9733; A fresh start! Make your resolutions.",
+      "14-2":"Valentine's Day &#10084; A day for love and friendship.",
+      "20-3":"Spring Equinox &#9733; Day and night are equal. Spring begins!",
+      "1-4":"April Fools' Day &#128521; Watch out for pranks!",
+      "30-5":"Memorial Day &#127941; Honoring those who served.",
+      "21-6":"Summer Solstice &#9728; The longest day of the year!",
+      "4-7":"Independence Day &#127878; Celebrate with fireworks!",
+      "15-8":"Peak Heatwave &#127777; The hottest day. Stay cool!",
+      "22-9":"Autumn Equinox &#127809; Day and night are equal again.",
+      "31-10":"Halloween &#127875; Trick or treat! Spooky fun.",
+      "22-11":"Thanksgiving &#127838; A day to give thanks.",
+      "21-12":"Winter Solstice &#9924; The longest night of the year.",
+      "31-12":"New Year's Eve &#127881; The final countdown!"
+    }
+  },
+  fr: {
+    heroTitle:"365 : Course Contre les Saisons",
+    heroSub:"Traverse chaque jour de l'ann&eacute;e !",
+    calTitle:"Calendrier",
+    day:"Jour", remaining:"restants", today:"Aujourd'hui",
+    hkHoliday:"F&ecirc;te / &Eacute;v&eacute;nement", hkToday:"Aujourd'hui",
+    clickHint:"Cliquez sur un jour pour voir les d&eacute;tails",
+    clickHintSub:"Appuyez sur une date pour d&eacute;couvrir ce jour, sa saison et ses f&ecirc;tes.",
+    seasons:["Hiver","Printemps","&Eacute;t&eacute;","Automne"],
+    seasonDesc:[
+      "D&eacute;cembre &middot; Janvier &middot; F&eacute;vrier &mdash; les mois les plus froids. Jours courts, nuits longues et f&ecirc;tes d'hiver.",
+      "Mars &middot; Avril &middot; Mai &mdash; la saison du renouveau. Les fleurs &eacute;closent, les temp&eacute;ratures montent.",
+      "Juin &middot; Juillet &middot; Ao&ucirc;t &mdash; les mois les plus chauds. Longues journ&eacute;es ensoleill&eacute;es et vacances.",
+      "Septembre &middot; Octobre &middot; Novembre &mdash; la saison des r&eacute;coltes. Les feuilles changent de couleur."
+    ],
+    months:["Janvier","F&eacute;vrier","Mars","Avril","Mai","Juin","Juillet","Ao&ucirc;t","Septembre","Octobre","Novembre","D&eacute;cembre"],
+    holidays:{
+      "1-1":"Nouvel An &#9733; Un nouveau d&eacute;part ! Prenez de bonnes r&eacute;solutions.",
+      "14-2":"Saint-Valentin &#10084; La f&ecirc;te de l'amour et de l'amiti&eacute;.",
+      "20-3":"&Eacute;quinoxe de Printemps &#9733; Le jour et la nuit sont &eacute;gaux.",
+      "1-4":"Poisson d'Avril &#128521; Attention aux farces !",
+      "30-5":"Memorial Day &#127941; En l'honneur des anciens combattants.",
+      "21-6":"Solstice d'&Eacute;t&eacute; &#9728; Le jour le plus long de l'ann&eacute;e !",
+      "4-7":"F&ecirc;te Nationale &#127878; C&eacute;l&eacute;brez avec des feux d'artifice !",
+      "15-8":"Canicule &#127777; La journ&eacute;e la plus chaude. Restez au frais !",
+      "22-9":"&Eacute;quinoxe d'Automne &#127809; Le jour et la nuit sont &eacute;gaux.",
+      "31-10":"Halloween &#127875; Des bonbons ou un sort !",
+      "22-11":"Thanksgiving &#127838; Un jour pour rendre gr&acirc;ce.",
+      "21-12":"Solstice d'Hiver &#9924; La nuit la plus longue de l'ann&eacute;e.",
+      "31-12":"R&eacute;veillon du Nouvel An &#127881; Le compte &agrave; rebours final !"
+    }
+  }
+};
+
+const HOLIDAYS_MONTH_DAY = {
+  "1-1":"New Year's Day",
+  "14-2":"Valentine's Day",
+  "20-3":"Spring Equinox",
+  "1-4":"April Fools' Day",
+  "30-5":"Memorial Day",
+  "21-6":"Summer Solstice",
+  "4-7":"Independence Day",
+  "15-8":"Peak Heatwave",
+  "22-9":"Autumn Equinox",
+  "31-10":"Halloween",
+  "22-11":"Thanksgiving",
+  "21-12":"Winter Solstice",
+  "31-12":"New Year's Eve"
+};
+
+const SEASON_MONTHS = [0,0,0, 1,1,1, 2,2,2, 3,3,3]; // month index -> season index
+const SEASON_NAMES = ["winter","spring","summer","autumn"];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentLang = 'en';
+let viewMonth = new Date().getMonth();
+let viewYear = new Date().getFullYear();
+const today = new Date();
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  updateTheme();
+  render();
+  setInterval(() => { updateRaceBar(); }, 60000);
+}
+
+// ============================================================
+// LANGUAGE
+// ============================================================
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.setAttribute('data-lang', lang);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  render();
+}
+
+function t(key) {
+  return LANG[currentLang][key] || LANG['en'][key] || key;
+}
+
+// ============================================================
+// THEME
+// ============================================================
+function updateTheme() {
+  const m = today.getMonth();
+  const s = SEASON_MONTHS[m];
+  document.body.className = 'theme-' + SEASON_NAMES[s];
+  document.getElementById('seasonTitle').innerHTML = t('seasons')[s];
+  document.getElementById('seasonDesc').innerHTML = t('seasonDesc')[s];
+  document.querySelectorAll('.season-tag').forEach((el,i) => el.classList.toggle('active', i===s));
+}
+
+function jumpSeason(sIdx) {
+  const firstOfSeason = [0,3,6,9][sIdx];
+  viewMonth = firstOfSeason;
+  viewYear = today.getFullYear();
+  render();
+  renderCalendar();
+  document.querySelectorAll('.season-tag').forEach((el,i) => el.classList.toggle('active', i===sIdx));
+}
+
+// ============================================================
+// RACE BAR
+// ============================================================
+function getDayOfYear() {
+  const start = new Date(today.getFullYear(),0,0);
+  const diff = today - start;
+  return Math.floor(diff / 86400000);
+}
+
+function isLeap(y) {
+  return (y%4===0 && y%100!==0) || y%400===0;
+}
+
+function daysInYear(y) {
+  return isLeap(y) ? 366 : 365;
+}
+
+function updateRaceBar() {
+  const doy = getDayOfYear();
+  const total = daysInYear(today.getFullYear());
+  const pct = Math.min(100, (doy / total) * 100);
+  document.getElementById('raceFill').style.width = pct + '%';
+  document.getElementById('daysElapsed').textContent = t('day') + ' ' + doy;
+  document.getElementById('daysRemaining').textContent = (total - doy) + ' ' + t('remaining');
+
+  // milestones
+  const ms = document.getElementById('milestones');
+  const markers = [
+    {day:1, label:t('months')[0]+' 1', emoji:'🎉'},
+    {day:Math.floor(total*0.25), label:'25%', emoji:'🌱'},
+    {day:Math.floor(total*0.5), label:'50%', emoji:'☀'},
+    {day:Math.floor(total*0.75), label:'75%', emoji:'🍂'},
+    {day:total, label:t('months')[11]+' 31', emoji:'🏁'}
+  ];
+  ms.innerHTML = markers.map(m => {
+    const done = doy >= m.day;
+    return `<span class="milestone${done?' done':''}">${m.emoji} ${m.label}${done?' ✓':''}</span>`;
+  }).join('');
+}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  const label = document.getElementById('monthLabel');
+  label.innerHTML = t('months')[viewMonth] + ' ' + viewYear;
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+  // day headers
+  const dayNames = currentLang === 'en'
+    ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+    : ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+
+  let html = '';
+  for (let d = 0; d < 7; d++) {
+    html += `<div class="cal-header">${dayNames[d]}</div>`;
+  }
+
+  // prefix days
+  for (let d = firstDay - 1; d >= 0; d--) {
+    html += `<div class="cal-day other"><span class="day-num">${prevMonthDays - d}</span></div>`;
+  }
+
+  // current month days
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday = d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
+    const isPast = new Date(viewYear, viewMonth, d) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const hKey = (d) + '-' + (viewMonth + 1);
+    const isHoliday = HOLIDAYS_MONTH_DAY[hKey];
+
+    // season emoji
+    const s = SEASON_MONTHS[viewMonth];
+    const emojis = ['❄','🌸','☀','🍂'];
+
+    html += `<div class="cal-day${isToday?' today':''}${isHoliday?' holiday':''}${isPast?' past':''}"
+                 onclick="showDay(${d})" title="${t('months')[viewMonth]} ${d}">
+              <span class="emoji">${emojis[s]}</span>
+              <span class="day-num">${d}</span>
+            </div>`;
+  }
+
+  // suffix days
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - (totalCells % 7)) % 7;
+  for (let d = 1; d <= remaining; d++) {
+    html += `<div class="cal-day other"><span class="day-num">${d}</span></div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+// ============================================================
+// DAY CLICK
+// ============================================================
+function showDay(d) {
+  const hKey = d + '-' + (viewMonth + 1);
+  const holidayName = HOLIDAYS_MONTH_DAY[hKey];
+  const holidayDesc = LANG[currentLang].holidays[hKey] || '';
+
+  const ds = document.getElementById('dayInfo');
+  ds.querySelector('h3').textContent = t('months')[viewMonth] + ' ' + d + ', ' + viewYear;
+
+  if (holidayDesc) {
+    ds.querySelector('p').innerHTML = holidayDesc;
+    let badge = ds.querySelector('.holiday-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.className = 'holiday-badge';
+      ds.querySelector('p').after(badge);
+    }
+    badge.innerHTML = '★ ' + holidayName;
+    badge.style.display = 'inline-block';
+  } else {
+    const badge = ds.querySelector('.holiday-badge');
+    if (badge) badge.style.display = 'none';
+    const s = SEASON_MONTHS[viewMonth];
+    const emojis = ['❄','🌸','☀','🍂'];
+    const seasonLabel = t('seasons')[s];
+    ds.querySelector('p').textContent = currentLang === 'en'
+      ? `A day in ${seasonLabel}. ${d} ${t('months')[viewMonth]} — nothing special, but another step in the race!`
+      : `Un jour en ${seasonLabel}. ${d} ${t('months')[viewMonth]} — rien de sp&eacute;cial, mais une &eacute;tape de plus dans la course !`;
+  }
+}
+
+// also show in modal for mobile
+function showDayModal(d) {
+  showDay(d);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ============================================================
+// MONTH NAV
+// ============================================================
+function changeMonth(delta) {
+  viewMonth += delta;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  renderCalendar();
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function render() {
+  document.getElementById('heroTitle').innerHTML = t('heroTitle');
+  document.getElementById('heroSub').innerHTML = t('heroSub');
+  document.getElementById('calTitle').textContent = t('calTitle');
+  document.getElementById('hkHoliday').textContent = t('hkHoliday');
+  document.getElementById('hkToday').textContent = t('hkToday');
+  document.getElementById('diTitle').textContent = t('clickHint');
+  document.getElementById('diText').textContent = t('clickHintSub');
+
+  // date display
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const daysFr = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const dNames = currentLang === 'en' ? days : daysFr;
+  document.getElementById('currentDateDisplay').textContent =
+    dNames[today.getDay()] + ', ' + t('months')[today.getMonth()] + ' ' + today.getDate() + ', ' + today.getFullYear();
+
+  updateTheme();
+  updateRaceBar();
+  renderCalendar();
+  // reset day info
+  document.getElementById('diTitle').textContent = t('clickHint');
+  document.getElementById('diText').textContent = t('clickHintSub');
+  const badge = document.querySelector('.day-info .holiday-badge');
+  if (badge) badge.style.display = 'none';
+  // re-render explorer labels
+  renderExplorer();
+}
+
+// ============================================================
+// HOLIDAY EXPLORER
+// ============================================================
+const HOLIDAY_LIST = [
+  {key:"1-1",   day:1,  month:0,  season:0},
+  {key:"14-2",  day:14, month:1,  season:0},
+  {key:"20-3",  day:20, month:2,  season:1},
+  {key:"1-4",   day:1,  month:3,  season:1},
+  {key:"30-5",  day:30, month:4,  season:1},
+  {key:"21-6",  day:21, month:5,  season:2},
+  {key:"4-7",   day:4,  month:6,  season:2},
+  {key:"15-8",  day:15, month:7,  season:2},
+  {key:"22-9",  day:22, month:8,  season:3},
+  {key:"31-10", day:31, month:9,  season:3},
+  {key:"22-11", day:22, month:10, season:3},
+  {key:"21-12", day:21, month:11, season:0},
+  {key:"31-12", day:31, month:11, season:0}
+];
+const HOLIDAY_EMOJIS = {
+  "1-1":"🎉","14-2":"❤","20-3":"🌷","1-4":"🃏",
+  "30-5":"🎖","21-6":"☀","4-7":"🎆","15-8":"🌡",
+  "22-9":"🍂","31-10":"🎃","22-11":"🍗","21-12":"❄","31-12":"🎊"
+};
+let expFilter = 'all';
+
+function toggleExplorer() {
+  const panel = document.getElementById('explorerPanel');
+  const toggle = document.getElementById('explorerToggle');
+  panel.classList.toggle('open');
+  toggle.classList.toggle('open');
+  if (panel.classList.contains('open')) renderExplorer();
+}
+
+function setExpFilter(filter, btn) {
+  expFilter = filter;
+  document.querySelectorAll('#expFilters button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderExplorer();
+}
+
+function renderExplorer() {
+  const grid = document.getElementById('expGrid');
+  const search = document.getElementById('expSearch').value.toLowerCase().trim();
+  const L = AI_KNOWLEDGE[currentLang] || AI_KNOWLEDGE.en;
+  const mon = LANG[currentLang].months || LANG.en.months;
+  const se = LANG[currentLang].seasons || LANG.en.seasons;
+  const label = document.getElementById('expToggleLabel');
+
+  label.textContent = currentLang === 'en' ? 'Holiday &amp; Event Explorer' : 'Explorateur de Fêtes &amp; Événements';
+
+  let filtered = HOLIDAY_LIST.filter(h => {
+    if (expFilter !== 'all' && h.season !== parseInt(expFilter)) return false;
+    if (search) {
+      const hName = L.holidayNames[h.key].toLowerCase();
+      const hDesc = L.holidays[h.key].toLowerCase();
+      const q = search.replace(/[éèêë]/g,'e').replace(/[àâä]/g,'a').replace(/[ùûü]/g,'u').replace(/[ôö]/g,'o').replace(/[îï]/g,'i').replace(/[ç]/g,'c');
+      const nameMatch = hName.replace(/[éèêë]/g,'e').replace(/[àâä]/g,'a').replace(/[ùûü]/g,'u').replace(/[ôö]/g,'o').replace(/[îï]/g,'i').replace(/[ç]/g,'c').includes(q);
+      const descMatch = hDesc.includes(q);
+      const dayMatch = (h.day+'').includes(search);
+      if (!nameMatch && !descMatch && !dayMatch) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('expCount').textContent = filtered.length + '/' + HOLIDAY_LIST.length + ' holidays';
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="exp-no-results">${currentLang === 'en' ? '😕 No holidays match your search.' : '😕 Aucune fête ne correspond à votre recherche.'}</div>`;
+    return;
+  }
+
+  const now = new Date();
+  const currentYear = now.getFullYear();
+
+  grid.innerHTML = filtered.map(h => {
+    const hName = L.holidayNames[h.key];
+    const hDesc = L.holidays[h.key];
+    const emoji = HOLIDAY_EMOJIS[h.key] || '★';
+    const seasonEmoji = ['❄','🌸','☀','🍂'][h.season];
+
+    // Countdown
+    let targetDate = new Date(currentYear, h.month, h.day);
+    if (targetDate < now) targetDate = new Date(currentYear + 1, h.month, h.day);
+    const diff = Math.ceil((targetDate - now) / 86400000);
+    let countdownHtml = '';
+    if (h.day === now.getDate() && h.month === now.getMonth()) {
+      countdownHtml = `<span class="exp-countdown today-badge">${currentLang === 'en' ? '🎉 Today!' : '🎉 Aujourd\'hui !'}</span>`;
+    } else if (diff <= 30) {
+      countdownHtml = `<span class="exp-countdown upcoming">⏳ ${diff} ${currentLang === 'en' ? 'day' : 'jour'}${diff!==1?'s':''} ${currentLang === 'en' ? 'away' : 'restants'}</span>`;
+    } else {
+      const months = Math.floor(diff / 30);
+      countdownHtml = `<span class="exp-countdown upcoming">${emoji} ${months} ${currentLang === 'en' ? 'month' : 'mois'}${months!==1?'s':''} ${currentLang === 'en' ? 'away' : 'restants'}</span>`;
+    }
+
+    return `<div class="exp-card season-${h.season}" onclick="jumpToHoliday(${h.month},${h.day})">
+      <div class="exp-emoji">${emoji}</div>
+      <div class="exp-name">${hName}</div>
+      <div class="exp-date">${seasonEmoji} ${mon[h.month]} ${h.day} &middot; ${se[h.season]}</div>
+      <div class="exp-desc">${hDesc}</div>
+      ${countdownHtml}
+    </div>`;
+  }).join('');
+}
+
+function jumpToHoliday(month, day) {
+  viewMonth = month;
+  viewYear = new Date().getFullYear();
+  renderCalendar();
+  showDay(day);
+  // Scroll to calendar
+  document.querySelector('.cal-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Close explorer on mobile
+  if (window.innerWidth < 768) {
+    document.getElementById('explorerPanel').classList.remove('open');
+    document.getElementById('explorerToggle').classList.remove('open');
+  }
+}
+
+// ============================================================
+// VIEW TOGGLE (Calendar / Board Game)
+// ============================================================
+function toggleView() {
+  const cal = document.getElementById('calView');
+  const game = document.getElementById('gameView');
+  const btn = document.getElementById('viewToggle');
+  const isGame = game.classList.contains('active');
+  if (isGame) {
+    game.classList.remove('active');
+    cal.classList.remove('hidden');
+    btn.textContent = '🎲';
+    btn.title = currentLang==='en'?'Switch to Board Game':'Passer au jeu';
+  } else {
+    cal.classList.add('hidden');
+    game.classList.add('active');
+    btn.textContent = '📅';
+    btn.title = currentLang==='en'?'Switch to Calendar':'Passer au calendrier';
+    if (!window._gameStarted) {
+      document.getElementById('gameSetup').classList.add('open');
+      // Show continue button if saved game exists
+      const btn = document.getElementById('continueBtn');
+      if (btn) btn.style.display = gameLoad() ? 'block' : 'none';
+    }
+  }
+}
+
+// ============================================================
+// BOARD GAME ENGINE
+// ============================================================
+const GAME_COLORS = ['#e74c3c','#3498db','#2ecc71','#f39c12'];
+const GAME_COLORS_LIGHT = ['#fadbd8','#d6eaf8','#d5f5e3','#fdebd0'];
+const GAME_NAMES = ['Red','Blue','Green','Gold'];
+const GAME_DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+const GAME_SEASON_EMOJIS = ['❄','🌸','☀','🍂'];
+const GAME_SEASON_NAMES = ['Winter','Spring','Summer','Autumn'];
+
+const BOARD_MONTHS = [
+  {name:0, days:31, season:0}, {name:1, days:28, season:0}, {name:2, days:31, season:1},
+  {name:3, days:30, season:1}, {name:4, days:31, season:1}, {name:5, days:30, season:2},
+  {name:6, days:31, season:2}, {name:7, days:31, season:2}, {name:8, days:30, season:3},
+  {name:9, days:31, season:3}, {name:10, days:30, season:3}, {name:11, days:31, season:0}
+];
+
+const GAME_CARD_DECKS = {
+  winter: [
+    {emoji:'❄', title:'Blizzard Warning',  rarity:'common',
+     desc_en:'Lose 1 Time Point and skip your next turn.',
+     desc_fr:'Perdez 1 Point Temps et sautez votre prochain tour.',
+     effect:(p,gs)=>{p.timePoints=Math.max(0,p.timePoints-1);p.skipped=true;}},
+    {emoji:'🧊', title:'Icy Roads', rarity:'common',
+     desc_en:'Move back 2 spaces — the road is treacherous!',
+     desc_fr:'Reculez de 2 cases — la route est dangereuse !',
+     effect:(p,gs)=>{p.position=Math.max(0,p.position-2);}},
+    {emoji:'☕', title:'Snow Day!', rarity:'common',
+     desc_en:'School is cancelled! Gain +2 Time Points.',
+     desc_fr:'École annulée ! Gagnez +2 Points Temps.',
+     effect:(p,gs)=>{p.timePoints+=2;}},
+    {emoji:'🏠', title:'Cozy Cabin', rarity:'uncommon',
+     desc_en:'Take shelter. Gain 1 Season Pass and 2 Time Points.',
+     desc_fr:'Abritez-vous. Gagnez 1 Pass Saison et 2 Points Temps.',
+     effect:(p,gs)=>{p.seasonPasses+=1;p.timePoints+=2;}},
+    {emoji:'⛸', title:'Ice Skating', rarity:'common',
+     desc_en:'Fun on the ice! Gain 1 Season Pass.',
+     desc_fr:'Du plaisir sur la glace ! Gagnez 1 Pass Saison.',
+     effect:(p,gs)=>{p.seasonPasses+=1;}},
+    {emoji:'🌌', title:'Aurora Borealis', rarity:'rare',
+     desc_en:'The northern lights inspire you! +3 Time Points and advance 2 spaces.',
+     desc_fr:'Les aurores boréales vous inspirent ! +3 Points Temps et avancez de 2 cases.',
+     effect:(p,gs)=>{p.timePoints+=3;p.position=Math.min(364,p.position+2);}},
+    {emoji:'🏔', title:'Mountain Pass', rarity:'uncommon',
+     desc_en:'Take a shortcut through the mountains! Advance 5 spaces.',
+     desc_fr:'Raccourci par les montagnes ! Avancez de 5 cases.',
+     effect:(p,gs)=>{p.position=Math.min(364,p.position+5);}},
+    {emoji:'🛷', title:'Sledding Hill', rarity:'common',
+     desc_en:'Whoosh downhill! Advance 3 extra spaces.',
+     desc_fr:'Glissade ! Avancez de 3 cases supplémentaires.',
+     effect:(p,gs)=>{p.position=Math.min(364,p.position+3);}},
+    {emoji:'🔥', title:'Hibernation', rarity:'uncommon',
+     desc_en:'All other players lose 1 Time Point from the cold.',
+     desc_fr:'Les autres joueurs perdent 1 Point Temps à cause du froid.',
+     effect:(p,gs)=>{gs.players.forEach(pl=>{if(pl!==p)pl.timePoints=Math.max(0,pl.timePoints-1);});}},
+    {emoji:'🎪', title:'Winter Festival', rarity:'rare',
+     desc_en:'Celebration time! Gain 2 Time Points and 1 Season Pass.',
+     desc_fr:'Fête ! Gagnez 2 Points Temps et 1 Pass Saison.',
+     effect:(p,gs)=>{p.timePoints+=2;p.seasonPasses+=1;}}
+  ],
+  summer: [
+    {emoji:'🏖', title:'Beach Vacation', rarity:'common',
+     desc_en:'Hit the beach! Gain +3 Time Points and advance 1 space.',
+     desc_fr:'Plage ! Gagnez +3 Points Temps et avancez 1 case.',
+     effect:(p,gs)=>{p.timePoints+=3;p.position=Math.min(364,p.position+1);}},
+    {emoji:'🍦', title:'Ice Cream Break', rarity:'common',
+     desc_en:'Refresh! Gain 2 Time Points.',
+     desc_fr:'Rafraîchissez-vous ! Gagnez 2 Points Temps.',
+     effect:(p,gs)=>{p.timePoints+=2;}},
+    {emoji:'🏕', title:'Summer Camp', rarity:'uncommon',
+     desc_en:'Learn new skills. Convert 3 Time Points into 1 Season Pass.',
+     desc_fr:'Apprenez de nouvelles compétences. 3 Points Temps → 1 Pass Saison.',
+     effect:(p,gs)=>{if(p.timePoints>=3){p.timePoints-=3;p.seasonPasses+=1;}}},
+    {emoji:'🎆', title:'Fireworks Night', rarity:'rare',
+     desc_en:'Spectacular show! All players gain 1 Time Point.',
+     desc_fr:'Feu d\'artifice ! Tous les joueurs gagnent 1 Point Temps.',
+     effect:(p,gs)=>{gs.players.forEach(pl=>pl.timePoints+=1);}},
+    {emoji:'📚', title:'Summer Reading', rarity:'common',
+     desc_en:'Finish a great book! Gain 1 Season Pass.',
+     desc_fr:'Finissez un bon livre ! Gagnez 1 Pass Saison.',
+     effect:(p,gs)=>{p.seasonPasses+=1;}},
+    {emoji:'🚗', title:'Road Trip!', rarity:'rare',
+     desc_en:'Hit the open road! Roll again for bonus movement.',
+     desc_fr:'Route ouverte ! Relancez le dé pour un bonus de mouvement.',
+     effect:(p,gs)=>{}},
+    {emoji:'🍋', title:'Lemonade Stand', rarity:'common',
+     desc_en:'You earn pocket money! Gain 3 Time Points.',
+     desc_fr:'Gagnez de l\'argent de poche ! +3 Points Temps.',
+     effect:(p,gs)=>{p.timePoints+=3;}},
+    {emoji:'⛰', title:'Mountain Hike', rarity:'uncommon',
+     desc_en:'Incredible views! Advance 4 spaces and gain 1 Time Point.',
+     desc_fr:'Vues incroyables ! Avancez 4 cases et gagnez 1 Point Temps.',
+     effect:(p,gs)=>{p.position=Math.min(364,p.position+4);p.timePoints+=1;}},
+    {emoji:'🌊', title:'Canoe Adventure', rarity:'uncommon',
+     desc_en:'Paddle through calm waters. Gain 1 Season Pass.',
+     desc_fr:'Pagaie sur des eaux calmes. Gagnez 1 Pass Saison.',
+     effect:(p,gs)=>{p.seasonPasses+=1;}},
+    {emoji:'🌅', title:'Sunset Picnic', rarity:'common',
+     desc_en:'Peaceful evening. Gain 2 Time Points and recover.',
+     desc_fr:'Soirée paisible. Gagnez 2 Points Temps.',
+     effect:(p,gs)=>{p.timePoints+=2;}}
+  ],
+  holiday: [
+    {emoji:'🎂', title:'Birthday Bonus', rarity:'uncommon',
+     desc_en:'It\'s your birthday! Each other player gives you 1 Time Point.',
+     desc_fr:'C\'est votre anniversaire ! Les autres joueurs vous donnent 1 Point Temps.',
+     effect:(p,gs)=>{gs.players.forEach(pl=>{if(pl!==p){pl.timePoints=Math.max(0,pl.timePoints-1);p.timePoints+=1;}});}},
+    {emoji:'🌑', title:'Solar Eclipse', rarity:'rare',
+     desc_en:'A rare eclipse! All players gain 1 Season Pass.',
+     desc_fr:'Éclipse rare ! Tous les joueurs gagnent 1 Pass Saison.',
+     effect:(p,gs)=>{gs.players.forEach(pl=>pl.seasonPasses+=1);}},
+    {emoji:'🌙', title:'New Moon', rarity:'common',
+     desc_en:'Dark skies. Every other player loses 1 Time Point.',
+     desc_fr:'Ciel sombre. Les autres perdent 1 Point Temps.',
+     effect:(p,gs)=>{gs.players.forEach(pl=>{if(pl!==p)pl.timePoints=Math.max(0,pl.timePoints-1);});}},
+    {emoji:'🎪', title:'Festival Season', rarity:'rare',
+     desc_en:'Town celebration! Jump to the next Holiday space.',
+     desc_fr:'Fête en ville ! Sautez à la prochaine case Fête.',
+     effect:(p,gs)=>{for(let i=p.position+1;i<365;i++){let acc=0;for(let mj=0;mj<12;mj++){if(i<acc+BOARD_MONTHS[mj].days){const dd=i-acc+1;if(HOLIDAYS_MONTH_DAY[dd+'-'+(mj+1)]){p.position=i;return;}}acc+=BOARD_MONTHS[mj].days;}}}},
+    {emoji:'⭐', title:'Leap Year Luck', rarity:'rare',
+     desc_en:'Extra luck! Take another turn immediately.',
+     desc_fr:'Chance supplémentaire ! Jouez un tour de plus.',
+     effect:(p,gs)=>{gs.currentPlayer=(gs.currentPlayer-1+gs.players.length)%gs.players.length;}},
+    {emoji:'🌠', title:'Shooting Star', rarity:'common',
+     desc_en:'Make a wish! Gain 2 Time Points.',
+     desc_fr:'Faites un vœu ! Gagnez 2 Points Temps.',
+     effect:(p,gs)=>{p.timePoints+=2;}},
+    {emoji:'🌈', title:'Double Rainbow', rarity:'uncommon',
+     desc_en:'A stunning sight! Gain 1 Season Pass and 1 Time Point.',
+     desc_fr:'Arc-en-ciel double ! Gagnez 1 Pass Saison et 1 Point Temps.',
+     effect:(p,gs)=>{p.seasonPasses+=1;p.timePoints+=1;}},
+    {emoji:'🌾', title:'Harvest Moon', rarity:'uncommon',
+     desc_en:'Bountiful harvest! Gain 2 Season Passes.',
+     desc_fr:'Récolte abondante ! Gagnez 2 Pass Saison.',
+     effect:(p,gs)=>{p.seasonPasses+=2;}},
+    {emoji:'🌊', title:'Tidal Wave', rarity:'uncommon',
+     desc_en:'Chaos! All other players move back 2 spaces.',
+     desc_fr:'Chaos ! Les autres reculent de 2 cases.',
+     effect:(p,gs)=>{gs.players.forEach(pl=>{if(pl!==p)pl.position=Math.max(0,pl.position-2);});}},
+    {emoji:'🌀', title:'Windstorm', rarity:'common',
+     desc_en:'Strong winds push you forward 3 spaces!',
+     desc_fr:'Vent fort ! Avancez de 3 cases.',
+     effect:(p,gs)=>{p.position=Math.min(364,p.position+3);}}
+  ]
+};
+
+let gameState = null;
+
+function gameNewGame() {
+  gameClearSave();
+  document.getElementById('gameWinMsg').classList.remove('open');
+  document.getElementById('gameCardModal').classList.remove('open');
+  document.getElementById('gameActionPanel').classList.remove('open');
+  document.getElementById('gameSetup').classList.add('open');
+}
+
+function gameStart() {
+  const names = [];
+  for (let i = 0; i < 4; i++) {
+    const val = document.getElementById('pname'+i).value.trim();
+    names.push(val || GAME_NAMES[i]);
+  }
+  const unique = names.filter((n,i,a) => a.indexOf(n)===i);
+  const playerNames = unique.slice(0,4);
+  if (playerNames.length < 2) { playerNames.push('Bot'); }
+
+  gameState = {
+    players: playerNames.map((name,i) => ({
+      name, color: GAME_COLORS[i], colorLight: GAME_COLORS_LIGHT[i],
+      position: 0, monthIdx: 0, dayInMonth: 0,
+      timePoints: 10, seasonPasses: 5,
+      skipped: false, finished: false,
+      cardsDrawn: 0, holidaysVisited: 0, totalRolls: 0, seasonsCrossed: [false,false,false,false]
+    })),
+    currentPlayer: 0, totalDays: 365, turn: 1,
+    log: [], finished: false, cardQueue: null,
+    nextIsRoadTrip: false
+  };
+
+  gameClearSave();
+  document.getElementById('gameSetup').classList.remove('open');
+  window._gameStarted = true;
+  document.getElementById('gameRollBtn').disabled = false;
+  gameRender();
+  gameLog(currentLang==='en'
+    ? `🏁 Race started! First up: <strong>${gameState.players[0].name}</strong>`
+    : `🏁 Course commencée ! Premier : <strong>${gameState.players[0].name}</strong>`);
+}
+
+// ===================== RENDER =====================
+function gameRender() {
+  if (!gameState) return;
+  const state = gameState;
+  const cp = state.players[state.currentPlayer];
+  const mon = LANG[currentLang].months;
+  const isEn = currentLang === 'en';
+
+  // Players panel
+  document.getElementById('gamePlayers').innerHTML = state.players.map((p,i) => `
+    <div class="game-player${i===state.currentPlayer?' active-turn':''}${p.finished?' winner':''}"
+         style="${p.finished?'border-color:#f1c40f;':'${i===state.currentPlayer?`border-color:${p.color};`:''}'}">
+      <div class="gp-name">
+        <span class="gp-token" style="background:${p.color}"></span>
+        ${p.finished ? '🏆 ' : ''}${p.name}
+      </div>
+      <div class="gp-stats">
+        <span title="${isEn?'Time Points':'Points Temps'}">⏱ ${p.timePoints}</span>
+        <span title="${isEn?'Season Passes':'Pass Saison'}">🎫 ${p.seasonPasses}</span>
+        <span title="${isEn?'Position':'Position'}">📅 ${p.position+1}/365</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Board path
+  const path = document.getElementById('gamePath');
+  let html = '';
+  let dayCounter = 0;
+  const sEmoji = GAME_SEASON_EMOJIS;
+  const holidayHighlight = (state.turn % 2 === 0) ? ' style="border-color:#e74c3c;"' : '';
+
+  BOARD_MONTHS.forEach((m, mi) => {
+    html += `<div class="game-month-row">
+      <div class="game-month-label s${m.season}" style="color:${['#4a90d9','#5cb85c','#f0ad4e','#d9534f'][m.season]}">
+        ${sEmoji[m.season]} ${mon[m.name]}
+      </div>`;
+    for (let d = 0; d < m.days; d++) {
+      const hKey = (d+1)+'-'+(m.name+1);
+      const isHoliday = HOLIDAYS_MONTH_DAY[hKey];
+      const isFinish = mi === 11 && d === 30;
+
+      // Token indicators
+      let tokens = '';
+      const playersHere = state.players.filter((p, pi) => p.position === dayCounter && !p.finished);
+      if (playersHere.length > 0) {
+        tokens = playersHere.map((p, pi) =>
+          `<span class="game-token-on-space" style="background:${p.color}; left:${pi*8}px; z-index:${10-pi}"></span>`
+        ).join('');
+      }
+
+      // Highlight active player's current space
+      const isCurrent = cp && cp.position === dayCounter && !cp.finished;
+
+      let extraStyle = '';
+      if (isHoliday) extraStyle += ';background:#fff8e1;border-color:#f1c40f!important';
+      if (isFinish) extraStyle += ';background:linear-gradient(135deg,#f1c40f,#f39c12);color:#fff';
+      if (isCurrent) extraStyle += `;box-shadow:0 0 0 2px ${cp.color};transform:scale(1.15);z-index:5`;
+
+      html += `<div class="game-space s${m.season}-bg${isHoliday?' holiday':''}${isFinish?' finish':''}${isCurrent?' current-space':''}"
+               style="${extraStyle}"
+               title="${mon[m.name]} ${d+1}${isHoliday?' ★ ' + HOLIDAYS_MONTH_DAY[hKey]:''}">
+        ${isFinish ? '🏁' : (isHoliday ? '★' : '')}
+        ${tokens}
+      </div>`;
+      dayCounter++;
+    }
+    html += '</div>';
+  });
+  path.innerHTML = html;
+
+  // Turn label
+  document.getElementById('gameDiceLabel').innerHTML = state.finished
+    ? (isEn ? '🏁 Race Over!' : '🏁 Course terminée !')
+    : `<strong>${cp.name}</strong> — ${isEn ? 'Turn' : 'Tour'} ${state.turn}`;
+}
+
+// ===================== LOG =====================
+function gameLog(msg) {
+  if (!gameState) return;
+  gameState.log.push(msg);
+  const el = document.getElementById('gameLog');
+  el.innerHTML = gameState.log.slice(-30).map((m, idx) => {
+    const isSpecial = m.includes('🎴') || m.includes('❄') || m.includes('☀') || m.includes('🏆') || m.includes('🌍') || m.includes('★');
+    return `<div class="log-entry${isSpecial?' log-special':''}">
+      <span class="log-turn">${idx+1}</span> ${m}
+    </div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ===================== DICE & ROLL =====================
+function gameRoll() {
+  if (!gameState || gameState.finished) return;
+  const p = gameState.players[gameState.currentPlayer];
+  if (p.finished) { gameNextPlayer(); return; }
+  if (p.skipped) {
+    p.skipped = false;
+    gameLog(currentLang==='en' ? `⏭ ${p.name} skips this turn (resting)` : `⏭ ${p.name} saute ce tour (repos)`);
+    gameNextPlayer(); return;
+  }
+
+  document.getElementById('gameRollBtn').disabled = true;
+  const dice = document.getElementById('gameDice');
+  dice.classList.add('rolling');
+  gameSound('dice');
+
+  let rollCount = 0;
+  const rollInterval = setInterval(() => {
+    const r = Math.floor(Math.random() * 6) + 1;
+    dice.textContent = GAME_DICE_FACES[r-1];
+    rollCount++;
+    if (rollCount > 8) {
+      clearInterval(rollInterval);
+      dice.classList.remove('rolling');
+      const finalRoll = Math.floor(Math.random() * 6) + 1;
+      dice.textContent = GAME_DICE_FACES[finalRoll-1];
+
+      // Road trip card: roll again
+      if (gameState.nextIsRoadTrip) {
+        gameState.nextIsRoadTrip = false;
+        gameLog(currentLang==='en' ? '🚗 Road Trip bonus roll!' : '🚗 Lancé bonus Road Trip !');
+        setTimeout(() => { gameMovePlayer(finalRoll); }, 100);
+        return;
+      }
+
+      // +1 TP if rolled 6
+      if (finalRoll === 6) {
+        p.timePoints += 1;
+        p.totalRolls++;
+        gameLog(`⚡ ${p.name} ${currentLang==='en'?'rolled a 6! +1 Time Point':'a fait 6 ! +1 Point Temps'}`);
+      } else {
+        p.totalRolls++;
+      }
+
+      gameMovePlayer(finalRoll);
+    }
+  }, 70);
+}
+
+// ===================== MOVE =====================
+function gameMovePlayer(steps) {
+  const p = gameState.players[gameState.currentPlayer];
+  if (!p) return;
+  let newPos = p.position + steps;
+
+  gameSound('move');
+  gameLog(currentLang==='en'
+    ? `🎲 ${p.name} ${steps===1?'moves 1 step':'moves '+steps+' steps'}`
+    : `🎲 ${p.name} avance de ${steps} case${steps>1?'s':''}`);
+
+  // Bounce off finish
+  if (newPos >= 364) {
+    newPos = 364;
+    if (p.seasonPasses >= 1) {
+      p.finished = true; p.position = 364;
+      gameRender();
+      gameLog(`🏆 <strong>${p.name}</strong> ${currentLang==='en'?'reached December 31!':'a atteint le 31 décembre !'}`);
+      gameState.finished = true;
+      document.getElementById('gameRollBtn').disabled = false;
+      gameShowWin(p);
+      return;
+    } else {
+      gameLog(currentLang==='en'
+        ? `⚠️ ${p.name} needs 1 Season Pass to win! (has ${p.seasonPasses})`
+        : `⚠️ ${p.name} a besoin d\'1 Pass Saison pour gagner ! (en a ${p.seasonPasses})`);
+    }
+  }
+  if (newPos > 364) {
+    newPos = 364 - (newPos - 364);
+    gameLog(currentLang==='en' ? `↩ Bounce back from overshoot!` : `↩ Rebond après dépassement !`);
+  }
+
+  p.position = newPos;
+  gameRender();
+  gameResolveSpace(p);
+
+  // Check win after resolution (if they crafted a pass mid-turn)
+  if (p.position >= 364 && p.seasonPasses >= 1 && !p.finished) {
+    p.finished = true; p.position = 364;
+    gameRender();
+    gameLog(`🏆 <strong>${p.name}</strong> ${currentLang==='en'?'reached December 31!':'a atteint le 31 décembre !'}`);
+    gameState.finished = true;
+    document.getElementById('gameRollBtn').disabled = false;
+    gameShowWin(p);
+    return;
+  }
+
+  // After moving, show action panel
+  if (!gameState.finished && !p.finished) {
+    document.getElementById('gameRollBtn').disabled = false;
+  }
+}
+
+// ===================== RESOLVE SPACE =====================
+function gameResolveSpace(p) {
+  let dayOfYear = p.position;
+  let monthIdx = 0, dayInMonth = 0, accum = 0;
+  for (let mi = 0; mi < BOARD_MONTHS.length; mi++) {
+    if (dayOfYear < accum + BOARD_MONTHS[mi].days) {
+      monthIdx = mi; dayInMonth = dayOfYear - accum + 1;
+      break;
+    }
+    accum += BOARD_MONTHS[mi].days;
+    if (mi === BOARD_MONTHS.length - 1) { monthIdx = mi; dayInMonth = BOARD_MONTHS[mi].days; }
+  }
+  p.monthIdx = monthIdx;
+  p.dayInMonth = dayInMonth;
+
+  const hKey = dayInMonth + '-' + (monthIdx + 1);
+  const isHoliday = HOLIDAYS_MONTH_DAY[hKey];
+  const season = BOARD_MONTHS[monthIdx].season;
+
+  // Season transition
+  const prevSeason = p._prevSeason;
+  if (prevSeason !== undefined && season !== prevSeason) {
+    p.seasonsCrossed[season] = true;
+    const msg = `🌍 ${GAME_SEASON_EMOJIS[season]} ${currentLang==='en'?'Entering ':'Entrée en '}${GAME_SEASON_NAMES[season]}!`;
+    gameLog(msg);
+
+    const effects = [
+      () => { gameDrawCard('winter', p); },
+      () => { p.timePoints += 2; gameLog(currentLang==='en' ? '🌸 Spring bonus: +2 Time Points!' : '🌸 Bonus printemps : +2 Points Temps !'); },
+      () => { gameDrawCard('summer', p); },
+      () => { p.timePoints = Math.max(0, p.timePoints - 1); gameLog(currentLang==='en' ? '🍂 Autumn penalty: -1 Time Point' : '🍂 Pénalité automne : -1 Point Temps'); }
+    ];
+    effects[season]();
+    gameRender();
+  }
+  p._prevSeason = season;
+
+  // Holiday space
+  if (isHoliday && !p.finished) {
+    p.holidaysVisited++;
+    gameLog(`★ ${p.name} ${currentLang==='en'?'reached':'est arrivé à'} ${LANG[currentLang].months[monthIdx]} ${dayInMonth} — <strong>${HOLIDAYS_MONTH_DAY[hKey]}</strong>!`);
+    gameDrawCard('holiday', p);
+  }
+}
+
+// ===================== SEASON TRANSITION =====================
+function gameSeasonTransition(season, p) {
+  const isEn = currentLang === 'en';
+  const effects = [
+    () => { gameDrawCard('winter', p); },
+    () => { p.timePoints += 2; gameLog(isEn ? '🌸 Spring bonus: +2 TP' : '🌸 Bonus printemps : +2 PT'); },
+    () => { gameDrawCard('summer', p); },
+    () => { p.timePoints = Math.max(0, p.timePoints - 1); gameLog(isEn ? '🍂 Autumn penalty: -1 TP' : '🍂 Pénalité automne : -1 PT'); }
+  ];
+  gameLog(`🌍 ${GAME_SEASON_EMOJIS[season]} ${isEn?'Entering ':'Entrée en '}${GAME_SEASON_NAMES[season]}`);
+  effects[season]();
+  gameRender();
+}
+
+// ===================== CARDS =====================
+function gameDrawCard(type, p) {
+  const deck = GAME_CARD_DECKS[type];
+  if (!deck) return;
+  const card = deck[Math.floor(Math.random() * deck.length)];
+  p.cardsDrawn++;
+
+  const desc = currentLang === 'en' ? card.desc_en : card.desc_fr;
+  gameLog(`🎴 ${p.name} ${currentLang==='en'?'drew':'a tiré'} <strong>${card.title}</strong> — ${desc}`);
+
+  // Special: Road Trip triggers reroll flag
+  if (card.title === 'Road Trip!' || card.title === 'Road Trip !') {
+    gameState.nextIsRoadTrip = true;
+  }
+
+  card.effect(p, gameState);
+  gameRender();
+
+  // Show card
+  document.getElementById('gcmEmoji').textContent = card.emoji;
+  document.getElementById('gcmTitle').textContent = card.title;
+  document.getElementById('gcmText').innerHTML = desc + '<br><span style="font-size:.75rem;color:#999;margin-top:4px;display:block">✦ ' +
+    (currentLang==='en'?'Rarity: ':'Rareté : ') + card.rarity + '</span>';
+  document.getElementById('gameCardModal').classList.add('open');
+  gameSound('card');
+}
+
+function gameDismissCard() {
+  document.getElementById('gameCardModal').classList.remove('open');
+  if (!gameState.finished) {
+    gameShowActions();
+  }
+}
+
+// ===================== ACTION PANEL =====================
+function gameShowActions() {
+  const p = gameState.players[gameState.currentPlayer];
+  if (p.finished || gameState.finished) { gameNextPlayer(); return; }
+
+  const panel = document.getElementById('gameActionPanel');
+  const isEn = currentLang === 'en';
+  let html = `<div class="ap-header">
+    <span><strong>${p.name}</strong> — ${isEn?'What next?':'Quelle action ?'}</span>
+    <span class="ap-resources">⏱ ${p.timePoints} &nbsp; 🎫 ${p.seasonPasses}</span>
+  </div>
+  <div class="ap-buttons">`;
+
+  // Craft Season Pass
+  const canCraft = p.timePoints >= 5;
+  html += `<button class="ap-btn${canCraft?'':' ap-disabled'}" onclick="gameCraftPass()" ${canCraft?'':'disabled'}>
+    🔄 ${isEn?'Craft Season Pass (5 TP)':'Fabriquer Pass Saison (5 PT)'}
+  </button>`;
+
+  // Use Season Pass for +2 spaces
+  const canBoost = p.seasonPasses >= 1;
+  html += `<button class="ap-btn${canBoost?'':' ap-disabled'}" onclick="gameBoostMove()" ${canBoost?'':'disabled'}>
+    ⚡ ${isEn?'Sprint +2 (1 Pass)':'Sprint +2 (1 Pass)'}
+  </button>`;
+
+  html += `<button class="ap-btn ap-end" onclick="gameEndTurn()">
+    ✅ ${isEn?'End Turn':'Fin du tour'}
+  </button>`;
+
+  html += `</div>`;
+  panel.innerHTML = html;
+  panel.classList.add('open');
+}
+
+function gameCraftPass() {
+  const p = gameState.players[gameState.currentPlayer];
+  if (p.timePoints >= 5) {
+    p.timePoints -= 5;
+    p.seasonPasses += 1;
+    gameLog(currentLang==='en' ? `🔨 ${p.name} crafted a Season Pass!` : `🔨 ${p.name} a fabriqué un Pass Saison !`);
+    gameRender();
+    gameShowActions();
+  }
+}
+
+function gameBoostMove() {
+  const p = gameState.players[gameState.currentPlayer];
+  if (p.seasonPasses >= 1) {
+    p.seasonPasses -= 1;
+    gameLog(currentLang==='en' ? `⚡ ${p.name} sprints +2 spaces!` : `⚡ ${p.name} sprint +2 cases !`);
+    const newPos = Math.min(364, p.position + 2);
+    p.position = newPos;
+    gameRender();
+    gameResolveSpace(p);
+    if (!gameState.finished && !p.finished) {
+      gameShowActions();
+    }
+    gameAutoSave();
+  }
+}
+
+function gameEndTurn() {
+  document.getElementById('gameActionPanel').classList.remove('open');
+  gameAutoSave();
+  gameNextPlayer();
+}
+
+// ===================== NEXT PLAYER =====================
+function gameNextPlayer() {
+  if (!gameState || gameState.finished) return;
+  document.getElementById('gameActionPanel').classList.remove('open');
+  if (gameState.players.every(p => p.finished)) {
+    gameState.finished = true;
+    document.getElementById('gameRollBtn').disabled = false;
+    return;
+  }
+  do {
+    gameState.currentPlayer = (gameState.currentPlayer + 1) % gameState.players.length;
+  } while (gameState.players[gameState.currentPlayer].finished);
+  gameState.turn++;
+  gameRender();
+  gameAutoSave();
+  gameLog(`<span style="color:#999;">─── ${currentLang==='en'?'Turn':'Tour'} ${gameState.turn} — ${gameState.players[gameState.currentPlayer].name} ───</span>`);
+}
+
+// ===================== SAVE / LOAD =====================
+const SAVE_KEY = 'race365_save';
+function gameSave() {
+  if (!gameState || gameState.finished) return;
+  try {
+    const data = { gameState, currentLang, _savedAt: Date.now() };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch(e) { /* storage full or unavailable */ }
+}
+function gameLoad() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    return data;
+  } catch(e) { return null; }
+}
+function gameClearSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
+}
+function gameContinue() {
+  const data = gameLoad();
+  if (!data) return;
+  currentLang = data.currentLang || 'en';
+  document.getElementById('gameSetup').classList.remove('open');
+  gameState = data.gameState;
+  window._gameStarted = true;
+  document.getElementById('gameRollBtn').disabled = false;
+  gameRender();
+  gameLog(`📂 ${currentLang==='en'?'Game loaded!':'Partie chargée !'}`);
+  // Ensure win overlay is closed
+  document.getElementById('gameWinMsg').classList.remove('open');
+  document.getElementById('gameCardModal').classList.remove('open');
+  document.getElementById('gameActionPanel').classList.remove('open');
+  // render quick log backlog
+  if (gameState.log) {
+    const el = document.getElementById('gameLog');
+    el.innerHTML = gameState.log.slice(-30).map((m, idx) => {
+      const isSpecial = m.includes('🎴') || m.includes('❄') || m.includes('☀') || m.includes('🏆') || m.includes('🌍') || m.includes('★');
+      return `<div class="log-entry${isSpecial?' log-special':''}"><span class="log-turn">${idx+1}</span> ${m}</div>`;
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+}
+// Auto-save hook
+function gameAutoSave() {
+  gameSave();
+  // Update continue button visibility
+  const btn = document.getElementById('continueBtn');
+  if (btn) btn.style.display = gameLoad() ? 'block' : 'none';
+}
+
+// ===================== SOUND EFFECTS =====================
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function gameSound(type) {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
+    if (type === 'dice') {
+      // Rattle: short noise burst
+      const bufSize = ctx.sampleRate * 0.12;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/bufSize, 3);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const gain = ctx.createGain(); gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      src.connect(gain); gain.connect(ctx.destination); src.start(now);
+    } else if (type === 'card') {
+      // Swoosh: ascending filtered noise
+      const bufSize = ctx.sampleRate * 0.2;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/bufSize, 2);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filt = ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.setValueAtTime(400, now); filt.frequency.exponentialRampToValueAtTime(2000, now + 0.2); filt.Q.value = 2;
+      const gain = ctx.createGain(); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      src.connect(filt); filt.connect(gain); gain.connect(ctx.destination); src.start(now);
+    } else if (type === 'win') {
+      // Fanfare: three ascending tones
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = freq;
+        const gain = ctx.createGain(); gain.gain.setValueAtTime(0, now + i * 0.15); gain.gain.linearRampToValueAtTime(0.12, now + i * 0.15 + 0.05); gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.4);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now + i * 0.15); osc.stop(now + i * 0.15 + 0.4);
+      });
+      // Final chord
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = freq;
+        const gain = ctx.createGain(); gain.gain.setValueAtTime(0, now + 0.5); gain.gain.linearRampToValueAtTime(0.08, now + 0.55); gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now + 0.5); osc.stop(now + 1.2);
+      });
+    } else if (type === 'move') {
+      // Tick: short click
+      const osc = ctx.createOscillator(); osc.type = 'square'; osc.frequency.value = 800;
+      const gain = ctx.createGain(); gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.04);
+    }
+  } catch(e) { /* audio not supported */ }
+}
+
+// ===================== CONFETTI =====================
+let confettiAnimId = null;
+let confettiPieces = [];
+function confettiStart() {
+  const canvas = document.getElementById('confettiCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#e67e22','#1abc9c','#ff6b6b','#ffd93d','#6bcb77'];
+  confettiPieces = [];
+  for (let i = 0; i < 150; i++) {
+    confettiPieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 10 + 5,
+      h: Math.random() * 6 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 2,
+      vy: Math.random() * 3 + 2,
+      rot: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 8,
+      opacity: 1
+    });
+  }
+  let frame = 0;
+  function draw() {
+    if (!document.getElementById('gameWinMsg').classList.contains('open')) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    frame++;
+    let alive = 0;
+    confettiPieces.forEach(p => {
+      p.x += p.vx + Math.sin(frame * 0.02 + p.rot) * 0.3;
+      p.y += p.vy;
+      p.vy += 0.04;
+      p.rot += p.rotSpeed;
+      if (p.y > canvas.height + 20) { p.opacity -= 0.02; }
+      if (p.opacity <= 0) return;
+      alive++;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.globalAlpha = Math.max(0, p.opacity);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    if (alive > 0 || frame < 300) {
+      confettiAnimId = requestAnimationFrame(draw);
+    }
+  }
+  draw();
+}
+function confettiStop() {
+  if (confettiAnimId) { cancelAnimationFrame(confettiAnimId); confettiAnimId = null; }
+  const canvas = document.getElementById('confettiCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+// ===================== WIN =====================
+function gameShowWin(p) {
+  const isEn = currentLang === 'en';
+  document.getElementById('gwmTitle').textContent = `🏆 ${p.name} ${isEn?'Wins!':'Gagne !'}`;
+
+  const stats = [
+    `${isEn?'🏁 Finished on turn':'Terminé au tour'} ${gameState.turn}`,
+    `${isEn?'📅 Total players':'Joueurs total'} ${gameState.players.filter(pl=>!pl.finished).length}`,
+    `🎫 ${p.seasonPasses} ${isEn?'Season Passes remaining':'Pass Saison restants'}`,
+    `⏱ ${p.timePoints} ${isEn?'Time Points remaining':'Points Temps restants'}`
+  ];
+
+  document.getElementById('gwmText').innerHTML = stats.join('<br>');
+  document.getElementById('gameWinMsg').classList.add('open');
+  gameSound('win');
+  setTimeout(confettiStart, 100);
+}
+
+function gameDismissWin() {
+  confettiStop();
+  document.getElementById('gameWinMsg').classList.remove('open');
+}
+
+// ============================================================
+// GAME GUIDE
+// ============================================================
+function gameOpenGuide() {
+  document.getElementById('gameGuideModal').classList.add('open');
+}
+function gameCloseGuide() {
+  document.getElementById('gameGuideModal').classList.remove('open');
+}
+// Close on overlay click
+document.addEventListener('click', function(e) {
+  const modal = document.getElementById('gameGuideModal');
+  if (e.target === modal) modal.classList.remove('open');
+});
+
+// Patch init to update view toggle label on language change
+const origRender = render;
+render = function() {
+  origRender();
+  const btn = document.getElementById('viewToggle');
+  if (document.getElementById('gameView').classList.contains('active')) {
+    btn.textContent = '📅';
+    btn.title = currentLang==='en'?'Switch to Calendar':'Passer au calendrier';
+  } else {
+    btn.textContent = '🎲';
+    btn.title = currentLang==='en'?'Switch to Board Game':'Passer au jeu';
+  }
+};
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+</body>
+</html>
